@@ -45,12 +45,12 @@ J'ai dû préciser certaines décisions. À corriger si ce n'est pas ce que tu v
 3. **« Charte complète » et « modèle d'équipe » d'Enterprise (Q 10).** Charte = couleur secondaire + choix élargi de polices auto-hébergées (pas de police téléversée en v1). Modèle d'équipe = gabarit commun imposé aux fiches.
 4. **Produits et Rendez-vous (Q 9)** sont placés en Business et Enterprise, comme les autres blocs non essentiels.
 
-## Encore ouvert
+## Organisation du dépôt (tranché le 12 décembre 2026)
 
-| Q | Sujet | État |
+| Q | Sujet | Décision |
 |---|---|---|
-| 29 | Dépôt Git du dossier personnel `C:\Users\hp\.git` | En attente de ta confirmation avant toute suppression. |
-| 30 | Dépôt GitHub `bethel-card` | Il est **public** et **vide** (pas de README ni de .gitignore). Rien n'a été poussé : en attente de ta confirmation. |
+| 29 | Dépôt Git du dossier personnel `C:\Users\hp\.git` | **Conservé.** Le projet vit dans `Desktop\bethel-card`, avec son propre dépôt. Le dépôt du dossier personnel est protégé contre les ajouts et les envois accidentels : tous les fichiers ignorés (`.git/info/exclude`) et envoi bloqué (crochet `pre-push`). Rien n'a été supprimé. |
+| 30 | Dépôt GitHub `bethel-card` | Dépôt **public**, vide à l'origine. Branches `main` et `phase-0` poussées sur décision du fondateur. |
 
 ## Écarts des maquettes à corriger lors de l'intégration
 
