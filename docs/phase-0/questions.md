@@ -49,7 +49,7 @@ J'ai dû préciser certaines décisions. À corriger si ce n'est pas ce que tu v
 
 | Q | Sujet | Décision |
 |---|---|---|
-| 29 | Dépôt Git du dossier personnel `C:\Users\hp\.git` | **Conservé.** Le projet vit dans `Desktop\bethel-card`, avec son propre dépôt. Le dépôt du dossier personnel est protégé contre les ajouts et les envois accidentels : tous les fichiers ignorés (`.git/info/exclude`) et envoi bloqué (crochet `pre-push`). Rien n'a été supprimé. |
+| 29 | Dépôt Git du dossier personnel `C:\Users\hp\.git` | **Supprimé** le 12 décembre 2026, sur confirmation du fondateur (aucun commit, seulement des objets orphelins ; aucun fichier personnel touché). Le projet vit dans `Desktop\bethel-card`, avec son propre dépôt. |
 | 30 | Dépôt GitHub `bethel-card` | Dépôt **public**, vide à l'origine. Branches `main` et `phase-0` poussées sur décision du fondateur. |
 
 ## Écarts des maquettes à corriger lors de l'intégration
