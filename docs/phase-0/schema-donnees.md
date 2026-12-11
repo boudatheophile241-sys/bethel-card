@@ -1,7 +1,7 @@
 # Schéma de données — Bethel Card (phase 0)
 
 > Document de cadrage. Aucune migration n'est écrite à ce stade. Les noms de tables et de colonnes sont en anglais (convention SQL), les valeurs affichées restent en français dans l'interface.
-> Les points marqués **[Q n]** renvoient à `questions.md`.
+> Les points marqués **[Q n]** renvoient au registre des décisions `questions.md` (décision détaillée dans `docs/decisions/`).
 
 ## 1. Principes
 
@@ -78,7 +78,8 @@ Complément de `auth.users` (créé par déclencheur à l'inscription).
 | `phone` | text | format E.164 (+226…) |
 | `avatar_media_id` | uuid null | |
 | `locale` | text | `fr` uniquement au lancement |
-| `two_factor_whatsapp` | bool | maquette Paramètres **[Q 21]** |
+| (double authentification) | — | gérée par Supabase Auth (TOTP) : facultative pour les clients, **obligatoire pour le staff** **[Q 21]** |
+| `email_confirmed_at` | — | lu depuis `auth.users` : conditionne la réception des demandes **[Q 25]** |
 | `last_active_org_id` | uuid null | organisation affichée par défaut dans l'espace client |
 
 RLS : l'utilisateur lit et modifie **sa** ligne. Staff : lecture. Pas d'insertion directe (déclencheur).
@@ -104,6 +105,7 @@ RLS : l'utilisateur lit et modifie **sa** ligne. Staff : lecture. Pas d'insertio
 | `rccm`, `ifu` | text null | |
 | `verified_at`, `verified_by` | | |
 | `settings` | jsonb | préférences non interrogées : `show_member_phones`, `indexable`, `anonymous_analytics`, notifications |
+| `showcase_opt_in` | bool | accord pour figurer dans la vitrine publique `/entreprises`, faux par défaut **[Q 26]** |
 | `lead_retention_months` | int | 6, 12 ou 24 (défaut 12) |
 | `slug_changed_at` | timestamptz null | anti-abus sur le changement d'adresse **[Q 25]** |
 | `deleted_at` | timestamptz null | |
@@ -173,14 +175,19 @@ En MVP, une fiche est gérée par l'administrateur de l'organisation et n'a pas 
 | `photo_media_id` | uuid null | |
 | `phone`, `whatsapp`, `email` | text null | affichage du téléphone soumis à `settings.show_member_phones` |
 | `bio` | text null | texte brut, longueur bornée |
-| `is_public` | bool | visible sur la page entreprise (bloc Équipe) |
+| `publication_status` | enum `publication_status` | `draft`, `published` : seule une fiche publiée apparaît sur la page **[Q 13]** |
 | `has_own_page` | bool | dispose de `/{org}/{slug}` |
-| `receives_leads` | bool | peut être responsable de demandes |
+| `receives_leads` | bool | peut être responsable de demandes (Business et plus) |
 | `status` | enum | `active`, `disabled` (départ de l'entreprise) |
+| `keep_visible` | bool | choisi par le client pour rester visible quand le quota est dépassé **[Q 5]** |
 | `position` | int | ordre dans l'équipe |
 | `deleted_at` | | |
 
-RLS : SELECT **membre** ; écriture **gestionnaire** (phase 2 : + le collaborateur lui-même sur sa fiche, colonnes limitées). Quota (`max_profiles`) vérifié côté serveur à la création et à la réactivation.
+RLS : SELECT **membre** ; écriture **gestionnaire** (phase 2 : + le collaborateur lui-même sur sa fiche, colonnes limitées). Quota (`max_profiles` : 1 / 5 / illimité) vérifié côté serveur à la publication et à la réactivation.
+
+### Règle commune de visibilité (fiches, services, réalisations, produits)
+Un élément est rendu publiquement si et seulement si : `publication_status = published`, non supprimé, non masqué par la modération, et dans le quota de l'offre. Au-delà du quota, on garde les éléments marqués `keep_visible`, puis **les plus récents** (`published_at` décroissant). Les autres sont masqués, jamais supprimés. Chaque table porte donc `publication_status`, `published_at` et `keep_visible`.
+Modifier un élément déjà publié prend effet immédiatement. Pour le retravailler sans qu'il soit visible, on le repasse en brouillon.
 
 ## 5. Pages et Studio
 
@@ -223,7 +230,9 @@ Instantanés publiés, **immuables**.
 | `published_by`, `published_at` | | |
 
 Publication = action serveur : validation Zod complète → contrôle des liens (`https`, `tel`, `mailto`, `wa.me`) → détection de liens suspects (§ 13) → insertion dans `page_versions` → mise à jour de `pages.published_version_id` → `revalidateTag('org:{id}')`.
-Les blocs ne stockent **pas** le contenu tabulaire : le bloc Services référence les services (ordre et sélection), le contenu vit dans `services`. Le bloc publié affiche donc l'état courant des services visibles. **[Q 13]**
+Les blocs ne stockent **pas** le contenu tabulaire : le bloc Services référence les services (ordre et sélection), le contenu vit dans `services`. Il y a donc deux niveaux de publication **[Q 13]** :
+- la **mise en page et le style** (ordre, blocs, thème) passent par « Publier » ;
+- chaque **service, réalisation, produit ou fiche** a son propre statut Publié / Brouillon (règle commune, § 4).
 
 RLS (3 tables) : SELECT **membre** ; écriture **gestionnaire** (versions : INSERT uniquement, ni UPDATE ni DELETE). **staff** : lecture (modération).
 
@@ -238,8 +247,8 @@ RLS (3 tables) : SELECT **membre** ; écriture **gestionnaire** (versions : INSE
 | `icon` | text | nom d'icône dans un jeu fermé |
 | `price_label` | text null | « À partir de 150 000 FCFA » ou « Sur devis » |
 | `media_id` | uuid null | |
-| `responsible_profile_id` | uuid null | destinataire des demandes de devis pour ce service |
-| `is_visible` | bool | |
+| `responsible_profile_id` | uuid null | destinataire des demandes de devis pour ce service (routage : Business et plus) |
+| `publication_status`, `published_at`, `keep_visible` | | règle commune de visibilité (§ 4) |
 | `position` | int | |
 | `deleted_at` | | |
 
@@ -254,8 +263,8 @@ RLS (3 tables) : SELECT **membre** ; écriture **gestionnaire** (versions : INSE
 | `location` | text null | |
 | `completed_on` | date null | |
 | `cover_media_id` | uuid null | |
-| `is_visible` | bool | |
-| `position` | int | sert aussi à décider quelles réalisations restent visibles quand le quota baisse (§ 9) |
+| `publication_status`, `published_at`, `keep_visible` | | règle commune de visibilité (§ 4) ; quota Starter : 6 réalisations |
+| `position` | int | ordre d'affichage |
 | `deleted_at` | | |
 
 ### `project_media`
@@ -277,8 +286,8 @@ Storage : bucket public `public-media` (images publiées, servies optimisées), 
 
 RLS (4 tables) : SELECT **membre** ; écriture **gestionnaire** ; quotas (`max_projects`, stockage) contrôlés côté serveur. **staff** : lecture (modération).
 
-### `products` *(selon décision [Q 9])*
-`organization_id`, `name`, `description`, `price` (int null), `media_id`, `is_visible`, `position`. Mêmes politiques.
+### `products` (bloc Produits du Studio v1) **[Q 9]**
+`organization_id`, `name`, `description`, `price` (int null, en FCFA), `price_label` (« Sur devis »), `media_id`, `publication_status`, `published_at`, `keep_visible`, `position`, `deleted_at`. Mêmes politiques. Pas de panier ni de paiement : le bouton d'un produit ouvre la demande de devis ou WhatsApp.
 
 ## 7. Supports (QR et NFC)
 
@@ -304,8 +313,10 @@ RLS : **staff** uniquement.
 | `qr_style` | jsonb | couleur, logo central (contraste vérifié) |
 | `activated_at` | timestamptz null | |
 | `order_item_id` | uuid null | phase 2 |
+| `keep_visible` | bool | choix du client quand le quota est dépassé |
 
-L'état « transféré » de CLAUDE.md n'est pas un statut durable : c'est un **événement** (changement de destination ou d'organisation) conservé dans l'historique. **[Q 8]**
+Quota **[Q 7]** : chaque code compte, qu'il soit physique ou purement numérique (Starter 2, Business 5, Enterprise illimité). Au-delà du quota (rétrogradation), un support continue de rediriger vers la page entreprise, mais il n'est plus modifiable.
+L'état « transféré » de CLAUDE.md n'est pas un statut durable : c'est un **événement** conservé dans l'historique **[Q 8]**. Il couvre le transfert à un autre collaborateur de la même organisation (Enterprise) et le changement d'organisation (Bethel Digital uniquement). La libération d'un support (retour à `unassigned`) est réservée à Bethel Digital.
 
 RLS :
 - SELECT : **membre** de l'organisation attributaire ; **staff**.
@@ -338,7 +349,7 @@ RLS : SELECT **membre** (organisation courante, uniquement ses propres événeme
 | `status` | enum `lead_status` | `new`, `to_contact`, `in_progress`, `converted`, `lost`, `archived` (couleurs : CLAUDE.md § 5) |
 | `consent_at` | timestamptz | case de consentement à la transmission |
 | `first_response_at` | timestamptz null | passage hors de `new` ou clic « Répondre » |
-| `reminder_sent_at` | timestamptz null | relance 24 h envoyée |
+| `reminder_sent_at` | timestamptz null | relance 24 h envoyée (Business et plus ; e-mail et notification dans l'application en MVP) |
 | `converted_at` | timestamptz null | |
 | `purge_after` | timestamptz | `created_at + lead_retention_months` ; les coordonnées sont effacées après (ligne anonymisée conservée pour les statistiques) |
 | `anonymized_at` | timestamptz null | |
@@ -349,8 +360,13 @@ RLS : SELECT **membre** (organisation courante, uniquement ses propres événeme
 ### `lead_events` (ajout seul)
 `lead_id`, `organization_id`, `event` (`received`, `notified`, `status_changed`, `assigned`, `reminder_sent`, `exported`), `data` jsonb, `actor_user_id`, `created_at`.
 
+Selon l'offre **[Q 3]** :
+- **Starter** : formulaire simple, notification par e-mail et dans l'application, lien WhatsApp. Pas de statuts, pas de notes, pas de routage. La ligne garde `status = new` et l'interface affiche une liste simple.
+- **Business et plus** : statuts, notes, historique, routage au responsable du service, relance 24 h.
+- Aucune demande n'est acceptée tant que l'adresse e-mail du propriétaire n'est pas confirmée : le formulaire est remplacé par les boutons WhatsApp et Appel **[Q 25]**.
+
 RLS (3 tables) :
-- SELECT / UPDATE : **membre** (MVP : owner et admin ; phase 2 : un collaborateur ne voit que les demandes qui lui sont attribuées).
+- SELECT / UPDATE : **membre** (MVP : owner et admin ; phase 2 : un collaborateur ne voit que les demandes qui lui sont attribuées). Les mises à jour de statut et les notes sont refusées côté serveur si le droit `lead_inbox` n'est pas `full`.
 - INSERT `leads` : **serveur** uniquement (action publique avec captcha, limitation de débit, contrôle du droit `lead_form`).
 - **Staff : aucun accès**, sauf `private.has_support_access(organization_id)` (mode support ouvert et journalisé). C'est la seule exception.
 - DELETE : aucune (anonymisation par tâche planifiée, suppression du compte).
@@ -374,7 +390,7 @@ Dérogations par organisation (offre Enterprise sur devis, geste commercial).
 | `id`, `organization_id` | | |
 | `plan_code` | text FK | |
 | `billing_period` | enum | `monthly`, `annual`, `trial` |
-| `status` | enum | `trialing`, `active`, `past_due` (délai de grâce **[Q 4]**), `expired`, `canceled` |
+| `status` | enum | `trialing` (14 jours sur Business), `active`, `past_due` (délai de grâce de **7 jours**, page complète maintenue) **[Q 4]**, `expired`, `canceled` |
 | `current_period_start`, `current_period_end` | timestamptz | |
 | `trial_ends_at` | timestamptz null | |
 | `cancel_at_period_end` | bool | « Ne pas renouveler » |
@@ -389,7 +405,7 @@ Un seul abonnement « courant » par organisation (index unique partiel sur les 
 3. dérogations non expirées appliquées par-dessus ;
 4. organisation `suspended` → rien n'est servi publiquement.
 
-Le masquage est appliqué **à la lecture** (rendu public et espace client), jamais par suppression ni par modification des contenus. Quand un quota baisse, les éléments au-delà de la limite sont masqués selon `position`. Le client peut choisir lesquels garder visibles. **[Q 5]**
+Le masquage est appliqué **à la lecture** (rendu public et espace client), jamais par suppression ni par modification des contenus. Quand un quota baisse, les éléments au-delà de la limite sont masqués. Par défaut, les plus récents restent visibles. Le client peut choisir lesquels garder (`keep_visible`) **[Q 5]**.
 
 RLS : `plans`, `plan_entitlements` : lecture pour tous. `subscriptions`, `entitlement_overrides` : SELECT **membre** ; écriture **serveur** (validation de paiement, tâches planifiées, staff). Le client ne peut jamais modifier son offre directement.
 
@@ -445,7 +461,8 @@ Déduplication sans suivi : une même consultation n'est comptée qu'une fois pa
 `organization_id`, `day` (date, fuseau Ouagadougou), `profile_id`, `support_id`, `channel`, `event_type`, `target`, `count`. UNIQUE sur l'ensemble des dimensions. Alimentée par une tâche planifiée (horaire et nocturne), recalculable depuis les événements.
 
 RLS : `analytics_events` : aucune lecture client (INSERT **serveur**) ; `analytics_daily` : SELECT **membre** (niveau de détail limité par le droit `analytics_level` dans la requête serveur) ; **staff** : agrégats globaux.
-Conservation : événements bruts 13 mois, agrégats tant que le compte existe **[Q 16]**.
+Conservation : événements bruts 13 mois, agrégats tant que le compte existe. Pendant une expiration, les mesures continuent et redeviennent consultables au renouvellement **[Q 16]**.
+Canal : la puce NFC est programmée avec `/c/{code}?n=1`, le QR avec `/c/{code}` **[Q 15]**.
 
 ## 12. Commandes de supports *(phase 2, modèle prévu)*
 
@@ -492,7 +509,7 @@ Le masquage de modération s'ajoute au masquage par les droits dans `get_public_
 RLS : SELECT **staff** ; **membre** : lecture des actions qui concernent son organisation (motif et statut, sans l'identité de l'agent) ; écriture **serveur** staff.
 
 ### `support_access_sessions` (« mode support »)
-`id`, `organization_id`, `staff_user_id`, `reason`, `granted_by_user_id` (le client qui autorise) **[Q 18]**, `scope` (`leads_read`), `started_at`, `expires_at` (ex. 2 h), `ended_at`.
+`id`, `organization_id`, `staff_user_id`, `reason`, `granted_by_user_id` (le **client** ouvre l'accès depuis ses paramètres) **[Q 18]**, `scope` (`leads_read`), `started_at`, `expires_at` (2 h), `ended_at`.
 RLS : SELECT **staff** et **membre** ; création par action serveur ; chaque lecture de demande pendant la session est écrite dans `audit_log`.
 
 ## 14. Transverse
@@ -501,21 +518,32 @@ RLS : SELECT **staff** et **membre** ; création par action serveur ; chaque lec
 `id` bigint, `occurred_at`, `actor_user_id`, `actor_kind` (`user`, `staff`, `system`), `organization_id` null, `action` (`payment.validated`, `support.retargeted`, `moderation.suspend`, `lead.viewed_in_support_mode`, `member.role_changed`, `page.published`…), `target_table`, `target_id`, `metadata` jsonb (sans données personnelles de prospects), `request_id`.
 RLS : INSERT **serveur** ; SELECT **staff** (`super_admin`) et **propriétaire** (filtré sur son organisation, actions de son organisation). Aucun UPDATE ni DELETE, y compris pour le service (révocation des privilèges + déclencheur qui refuse).
 
+### Couche « canal de notification » **[Q 3]**
+Côté serveur, une interface unique `NotificationChannel` (`send(message) → résultat`), avec une implémentation par canal :
+- **MVP :** `email` (Resend ou équivalent) et `in_app` (table `notifications`) ;
+- **plus tard :** `whatsapp_api` (API WhatsApp Business), branchée sans toucher au code métier.
+
+Le code métier crée un **événement de notification** (`lead.received`, `lead.reminder_24h`, `subscription.expiring`, `moderation.action`…). Un aiguilleur choisit les canaux selon l'offre, les préférences de l'organisation et les canaux disponibles. En MVP, WhatsApp n'intervient que sous forme de **liens `wa.me`** préremplis, insérés dans les e-mails et dans l'interface (« Répondre au client sur WhatsApp »).
+
 ### `notification_outbox`
-File d'envoi WhatsApp et e-mail (nouvelle demande, relance 24 h, rappel d'échéance, rapport mensuel, confirmation d'e-mail, action de modération).
-`id`, `organization_id`, `channel` (`whatsapp`, `email`), `template`, `recipient`, `payload` jsonb, `status` (`queued`, `sent`, `failed`, `skipped`), `attempts`, `provider_message_id`, `scheduled_for`, `sent_at`, `lead_id` null.
+File d'envoi, quel que soit le canal.
+`id`, `organization_id`, `event`, `channel` (`email`, `in_app`, `whatsapp_api`), `template`, `recipient`, `payload` jsonb, `status` (`queued`, `sent`, `failed`, `skipped`), `attempts`, `provider_message_id`, `scheduled_for`, `sent_at`, `lead_id` null.
 RLS : **serveur** uniquement. Le contenu des demandes est dans `payload` : purge en même temps que la demande.
+
+### `notifications` (dans l'application)
+`id`, `organization_id`, `user_id` null (null = tous les gestionnaires), `event`, `title`, `body`, `link` (route interne), `read_at`, `created_at`.
+RLS : SELECT et UPDATE (`read_at` seulement) par le destinataire **membre** ; INSERT **serveur**. Purge après 90 jours.
 
 ### `data_exports`
 `organization_id`, `requested_by`, `status`, `file_path` (bucket privé, lien signé court), `expires_at`.
 RLS : **propriétaire**.
 
 ### `account_deletions`
-`organization_id`, `requested_by`, `requested_at`, `scheduled_for` (délai de rétractation **[Q 19]**), `completed_at`.
+`organization_id`, `requested_by`, `requested_at`, `scheduled_for` (délai de rétractation de 14 jours) **[Q 19]**, `completed_at`. Les factures sont conservées (obligation comptable), le reste est effacé. Un compte expiré depuis 24 mois est averti, puis supprimé.
 RLS : **propriétaire** ; exécution **serveur**.
 
-### `rate_limits` *(si on ne prend pas de service externe)*
-`bucket_key` (hash de l'IP + route, jamais l'IP en clair), `window_start`, `count`. Purge horaire. **[Q 17]**
+### `rate_limits`
+`bucket_key` (hash de l'IP + route, jamais l'IP en clair), `window_start`, `count`. Purge horaire. Le captcha est Cloudflare Turnstile **[Q 17]**.
 
 ## 15. Fonctions publiques (lecture côté serveur)
 

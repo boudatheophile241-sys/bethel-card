@@ -1,7 +1,7 @@
 # Plan des pages et des routes — Bethel Card (phase 0)
 
-> Next.js App Router. Les noms de dossiers sont indicatifs. Les points marqués **[Q n]** renvoient à `questions.md`.
-> Légende : **MVP** = phase 1 ; **P2** = phase 2 (prévue, pas construite) ; *maquette* = écran de référence correspondant.
+> Next.js App Router. Les noms de dossiers sont indicatifs. Les points marqués **[Q n]** renvoient au registre des décisions `questions.md` (décision détaillée dans `docs/decisions/`).
+> Légende : **MVP** = phase 1 ; **P2** = phase 2 (prévue, pas construite : ni route, ni lien, ni menu tant qu’elle n’est pas construite) ; *maquette* = écran de référence correspondant.
 
 ## 1. Organisation générale
 
@@ -15,7 +15,7 @@
 | Console d'administration | `/admin/…` | équipe Bethel Digital | dynamique |
 | Points d'accès techniques | `/api/…` | selon la route | gestionnaires de route |
 
-Choix proposé : pages publiques et espace client sur `bethelcard.com` (espace client sous `/espace`), console sur `admin.bethelcard.com` (cookies séparés). Les routes de console sont écrites ici sous `/admin` : elles restent valables si l'on choisit finalement `/admin` sur le même domaine. **[Q 24]**
+Choix retenu : pages publiques et espace client sur `bethelcard.com` (espace client sous `/espace`), console sur `admin.bethelcard.com` (cookies séparés). Les routes de console sont écrites ici sous `/admin` : le préfixe `/admin` disparaît simplement sur le sous-domaine. Double authentification (TOTP) obligatoire pour toute la console. **[Q 24]**
 
 Conséquence : les adresses d'entreprise `/{entreprise}` partagent la racine avec les routes de l'application. Les segments de premier niveau sont donc **réservés** (§ 7), et les routes statiques de Next.js passent avant le segment dynamique `[org]`.
 
@@ -25,7 +25,7 @@ Conséquence : les adresses d'entreprise `/{entreprise}` partagent la racine ave
 |---|---|---|---|
 | `/` | Accueil : promesse, circuit scan → demande → rapport, offres, secteurs | MVP | Landing |
 | `/fonctionnalites` | Détail du produit (page entreprise, supports, demandes, statistiques) | MVP | Landing |
-| `/entreprises` | Exemples de pages clientes, avec leur accord (vitrine) | MVP **[Q 26]** | Showcase |
+| `/entreprises` | Exemples de pages clientes, uniquement avec leur accord explicite (`showcase_opt_in`, désactivé par défaut) | MVP **[Q 26]** | Showcase |
 | `/tarifs` | Offres, comparatif, FAQ, bascule mensuel / annuel | MVP | Tarifs |
 | `/supports` | Présentation des supports (carte, kakemono, chevalet, badge…) sans commande en ligne | MVP | — |
 | `/boutique` | Catalogue et commande de supports | P2 | Boutique |
@@ -45,7 +45,7 @@ Conséquence : les adresses d'entreprise `/{entreprise}` partagent la racine ave
 | `/bienvenue` | Inscription guidée : 1) entreprise, secteur, WhatsApp ; 2) logo et couleurs ; 3) modèle ; 4) page en ligne + QR | MVP | Onboarding |
 | `/invitation/{token}` | Accepter une invitation dans une organisation | P2 | — |
 
-Règle : la page est publiée dès la fin de l'inscription guidée (décision « en ligne immédiatement »). La maquette d'e-mail demande pourtant de confirmer l'adresse « pour publier ». **[Q 25]**
+Règle : la page est en ligne dès la fin de l'inscription guidée. La confirmation de l'adresse e-mail sert à **sécuriser le compte** et à **recevoir les demandes** : tant qu'elle n'est pas faite, le formulaire de devis est remplacé par les boutons WhatsApp et Appel, et un bandeau le rappelle dans l'espace client. Le texte de l'e-mail de bienvenue est à corriger dans ce sens (« Confirmez votre adresse pour sécuriser votre compte et recevoir les demandes de vos clients »). **[Q 25]**
 
 ## 4. Pages publiques d'entreprise
 
@@ -56,7 +56,7 @@ Règle : la page est publiée dès la fin de l'inscription guidée (décision «
 | `/{entreprise}/devis` | Formulaire de demande de devis (fonctionne sans JavaScript) ; `?service={id}` présélectionne le service | MVP | Entreprise (devis) |
 | `/{entreprise}/devis/merci` | Confirmation + « Continuer sur WhatsApp » | MVP | Entreprise |
 | `/{entreprise}/realisations` | Toutes les réalisations visibles, filtre par catégorie | MVP | Showcase |
-| `/{entreprise}/realisations/{id}` | Détail d'une réalisation | MVP (proposition) | — |
+| `/{entreprise}/realisations/{id}` | Détail d’une réalisation | MVP | — |
 | `/{entreprise}/contact.vcf` | vCard de l'entreprise — gestionnaire de route | MVP | — |
 | `/{entreprise}/{membre}/contact.vcf` | vCard du collaborateur | MVP | — |
 | `/{entreprise}/signaler` | Formulaire de signalement (captcha) | MVP | Entreprise (« Signaler cette page ») |
@@ -69,9 +69,9 @@ Segments réservés sous `/{entreprise}/` (interdits comme slug de fiche) : `dev
 |---|---|
 | Organisation active, abonnement valide | page complète, 200 |
 | Abonnement expiré | version minimale, 200 |
-| Organisation suspendue (modération) | page « temporairement indisponible », **503** ou 200 + `noindex` **[Q 27]** |
+| Organisation suspendue (modération) | page « temporairement indisponible », **200 + `noindex`**, message neutre **[Q 27]** |
 | Organisation supprimée ou slug inconnu | 404 « Cette page n'existe pas » |
-| Ancien slug après changement d'adresse | redirection 308 vers le nouveau slug pendant une durée limitée **[Q 25]** |
+| Ancien slug après changement d'adresse | redirection **307** vers le nouveau slug pendant 90 jours, puis 404 ; un changement d'adresse par 30 jours au maximum **[Q 25]** |
 
 En-têtes : `noindex` si l'entreprise a refusé l'indexation (Paramètres « Apparaître sur Google »). Aucun script tiers. Un seul script léger pour les mesures (`sendBeacon`).
 
@@ -114,7 +114,8 @@ Toutes les routes : session obligatoire, appartenance vérifiée côté serveur 
 | `/espace/studio` | Éditeur de page (blocs, thème, aperçu, publier) | MVP | Studio |
 | `/espace/studio/apercu` | Aperçu plein écran du brouillon (non indexé, non mis en cache) | MVP | Studio |
 | `/espace/studio/versions` | Versions publiées, restauration | MVP (B E) | — |
-| `/espace/services` | Liste et fiches des services, responsable par service | MVP | — (dans Studio) |
+| `/espace/services` | Liste et fiches des services (Publié / Brouillon), responsable par service | MVP | — (dans Studio) |
+| `/espace/produits` | Liste et fiches des produits (Publié / Brouillon) | MVP (B E) | — |
 | `/espace/realisations` | Bethel Showcase : réalisations, photos, catégories | MVP | Showcase |
 | `/espace/realisations/{id}` | Édition d'une réalisation | MVP | — |
 | `/espace/equipe` | Collaborateurs (liste, organigramme), départements | MVP | Équipe |
@@ -130,8 +131,9 @@ Toutes les routes : session obligatoire, appartenance vérifiée côté serveur 
 | `/espace/abonnement/factures/{id}` | Facture (PDF signé) | MVP | Abonnement |
 | `/espace/parametres` | Profil personnel | MVP | Paramètres |
 | `/espace/parametres/entreprise` | Informations, adresse de la page, RCCM, IFU, demande de badge vérifié | MVP | Paramètres |
-| `/espace/parametres/securite` | Mot de passe, sessions, double authentification **[Q 21]** | MVP | Paramètres |
-| `/espace/parametres/notifications` | WhatsApp, e-mail : nouvelles demandes, relances, rapports | MVP | Paramètres |
+| `/espace/parametres/securite` | Mot de passe, sessions, alerte de nouvelle connexion par e-mail, double authentification facultative (TOTP) **[Q 21]** | MVP | Paramètres |
+| `/espace/parametres/notifications` | E-mail et notifications dans l'application : nouvelles demandes, relances, échéances (WhatsApp automatique : plus tard, non affiché) | MVP | Paramètres |
+| `/espace/notifications` | Centre de notifications dans l'application | MVP | — |
 | `/espace/parametres/confidentialite` | Mesure d'audience, indexation, numéros des collaborateurs, conservation des demandes, mode support | MVP | Paramètres |
 | `/espace/parametres/donnees` | Export des données, suppression du compte | MVP | Paramètres |
 | `/espace/parametres/administrateurs` | Comptes administrateurs de l'organisation | MVP (simple) | — |
@@ -158,13 +160,14 @@ Accès : `staff_members.active` + rôle. Chaque action est journalisée (`audit_
 | `/admin/verifications` | Demandes de badge vérifié (RCCM) | `moderator`, `super_admin` | MVP | — |
 | `/admin/support` | Demandes d'aide, sessions de mode support ouvertes | `support`, `super_admin` | MVP | AdminNav (« Support client ») |
 | `/admin/statistiques` | Statistiques de la plateforme (agrégats seulement) | tous | MVP | AdminNav |
+| `/admin/demandes` | Volume de demandes (agrégats uniquement, aucun contenu) | tous | MVP | AdminNav (« Prospects » renommé) |
 | `/admin/offres` | Offres et droits (lecture ; modification `super_admin`) | `super_admin` | MVP | — |
 | `/admin/journal` | Journal d'audit, filtres | `super_admin` | MVP | AdminOps |
 | `/admin/equipe` | Équipe Bethel Digital et rôles | `super_admin` | MVP | — |
 | `/admin/commandes` | Commandes de supports, maquettes, production, livraison | `operations` | P2 | AdminOps |
 | `/admin/contenu` | Contenus du site public (FAQ, exemples) | `super_admin` | P2 | AdminNav |
 
-La maquette AdminNav contient une entrée **« Prospects »**. Elle contredit la règle « pas d'accès au contenu des demandes ». Proposition : la remplacer par des compteurs agrégés dans `/admin/statistiques`. **[Q 18]**
+L'entrée **« Prospects »** de la maquette AdminNav est remplacée par **« Volume de demandes »** (`/admin/demandes`) : nombres de demandes par jour, par organisation, par offre et par statut, **sans aucun contenu ni coordonnée**. **[Q 18]**
 
 ## 8. Points d'accès techniques
 
@@ -172,14 +175,14 @@ La maquette AdminNav contient une entrée **« Prospects »**. Elle contredit la
 |---|---|---|---|
 | `/api/events` | POST | réception des mesures (`sendBeacon`) | filtre robots, jeton de page à usage unique, limitation de débit, pas de cookie |
 | `/api/qr/{code}` | GET | QR en SVG (`?format=png|pdf` pour l'export) | membre de l'organisation ou staff |
-| `/api/cron/relances` | GET | demandes sans réponse depuis 24 h → relance WhatsApp | secret Vercel Cron |
+| `/api/cron/relances` | GET | demandes sans réponse depuis 24 h → relance par e-mail et dans l'application (Business et plus) | secret Vercel Cron |
 | `/api/cron/echeances` | GET | rappels J-7 et J-1, passage en grâce puis en version minimale | secret Vercel Cron |
 | `/api/cron/agregats` | GET | `analytics_events` → `analytics_daily` | secret Vercel Cron |
 | `/api/cron/purge` | GET | anonymisation des demandes expirées, purge des exports, suppressions de compte | secret Vercel Cron |
 | `/api/cron/notifications` | GET | envoi de la file `notification_outbox` | secret Vercel Cron |
-| `/api/cron/rapports` | GET | rapport mensuel | secret Vercel Cron | P2 |
+| `/api/cron/rapports` | GET | rapport mensuel WhatsApp | secret Vercel Cron (P2) |
 | `/api/webhooks/paiement/{fournisseur}` | POST | agrégateur de paiement | signature | P2 |
-| `/api/webhooks/whatsapp` | POST | statuts de livraison des messages WhatsApp | signature | selon [Q 3] |
+| `/api/webhooks/whatsapp` | POST | statuts de livraison des messages WhatsApp | signature (quand l'API WhatsApp Business sera branchée) |
 
 Les écritures de l'interface passent par des **actions serveur** (validation Zod + contrôle de permission), pas par des routes `/api` exposées.
 

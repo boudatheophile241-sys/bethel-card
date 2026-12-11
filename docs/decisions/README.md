@@ -1,0 +1,30 @@
+# Décisions d'architecture (ADR)
+
+Chaque décision importante est consignée dans un fichier court : contexte, décision, conséquences. Une décision n'est jamais réécrite : si elle change, on ajoute un nouvel ADR qui la remplace, et l'ancien passe au statut « Remplacée par ADR n ».
+
+| N° | Titre | Statut | Date |
+|---|---|---|---|
+| [0001](0001-notifications-wame-email.md) | Notifications : liens wa.me, e-mail et application, couche « canal » | Acceptée | 2026-12-12 |
+| [0002](0002-offres-et-quotas.md) | Offres : page entreprise pour tous, quotas, routage, fonctions non construites masquées | Acceptée | 2026-12-12 |
+| [0003](0003-expiration-et-conservation.md) | Expiration, délai de grâce, masquage et durées de conservation | Acceptée | 2026-12-12 |
+| [0004](0004-publication-brouillon.md) | Publication : mise en page versionnée, statut par élément | Acceptée | 2026-12-12 |
+| [0005](0005-blocs-studio-v1.md) | Blocs du Studio v1 et thèmes | Acceptée | 2026-12-12 |
+| [0006](0006-supports-et-codes.md) | Supports : codes, quotas, redirection, transfert, NFC | Acceptée | 2026-12-12 |
+| [0007](0007-confidentialite-des-demandes.md) | Confidentialité des demandes et mode support | Acceptée | 2026-12-12 |
+| [0008](0008-securite-formulaires-et-comptes.md) | Captcha, limitation de débit, double authentification | Acceptée | 2026-12-12 |
+| [0009](0009-adresses-et-confirmation.md) | Adresses, domaines, confirmation de l'e-mail, vitrine | Acceptée | 2026-12-12 |
+| [0010](0010-paiement-manuel-et-essai.md) | Paiement manuel, essai gratuit, montée en gamme | Acceptée | 2026-12-12 |
+
+## Modèle
+
+```markdown
+# ADR NNNN — Titre
+
+- Date : AAAA-MM-JJ
+- Statut : Proposée | Acceptée | Remplacée par ADR n
+- Questions de phase 0 : Q n
+
+## Contexte
+## Décision
+## Conséquences
+```
