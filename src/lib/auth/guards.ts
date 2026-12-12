@@ -1,4 +1,5 @@
 import 'server-only'
+import { io } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
@@ -22,6 +23,10 @@ export type Membership = {
 
 /** Utilisateur connecté, ou null. getClaims() vérifie la signature du jeton. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
+  // Le client Supabase et getClaims() lisent l'heure courante (expiration du
+  // jeton) : io() indique à Next.js (Cache Components) que ce calcul se fait à
+  // la requête, jamais au pré-rendu.
+  await io()
   const supabase = await createClient()
   const { data, error } = await supabase.auth.getClaims()
   if (error || !data?.claims?.sub) return null

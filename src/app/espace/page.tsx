@@ -35,7 +35,11 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
     <div className="flex flex-col gap-5">
       {email === 'verifie' ? <Alert tone="success">Votre adresse e-mail est confirmée.</Alert> : null}
       {email === 'lien-invalide' ? (
-        <Alert>Ce lien de confirmation est invalide ou expiré. Demandez-en un nouveau ci-dessous.</Alert>
+        verified ? (
+          <Alert tone="success">Votre adresse e-mail est déjà confirmée.</Alert>
+        ) : (
+          <Alert>Ce lien de confirmation est invalide ou expiré. Demandez-en un nouveau ci-dessous.</Alert>
+        )
       ) : null}
 
       <section className="rounded-2xl border border-bordure bg-white p-5 sm:p-6">

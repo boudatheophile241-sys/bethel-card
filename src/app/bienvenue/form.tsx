@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import { Alert, Field, PrimaryButton, SelectField } from '@/components/ui'
 import { SECTORS } from '@/lib/validation/schemas'
 import { slugify } from '@/lib/validation/slug'
@@ -13,9 +13,24 @@ export function CreateOrganizationForm() {
   const [name, setName] = useState(state.values?.name ?? '')
   const [slug, setSlug] = useState(state.values?.slug ?? '')
   const [slugEdited, setSlugEdited] = useState(Boolean(state.values?.slug))
+  // Champs contrôlés : React réinitialise le formulaire après l'action ; sans
+  // cela, une erreur de validation effacerait le secteur ou le numéro saisis.
+  const [kind, setKind] = useState(state.values?.kind ?? 'company')
+  const [sector, setSector] = useState(state.values?.sector ?? '')
+  const [whatsapp, setWhatsapp] = useState(state.values?.whatsapp ?? '')
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form
+      // Envoi manuel : avec action={…}, React vide le formulaire après l'envoi et
+      // une liste déroulante perd sa valeur en cas d'erreur de validation.
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        startTransition(() => action(data))
+      }}
+      className="flex flex-col gap-4"
+      noValidate
+    >
       {state.message ? <Alert>{state.message}</Alert> : null}
 
       <Field
@@ -48,12 +63,12 @@ export function CreateOrganizationForm() {
         hint="Lettres minuscules, chiffres et tirets. Elle figurera sur vos cartes et supports."
       />
 
-      <SelectField label="Type de structure" name="kind" defaultValue={state.values?.kind ?? 'company'} error={state.errors?.kind}>
+      <SelectField label="Type de structure" name="kind" value={kind} onChange={(e) => setKind(e.target.value)} error={state.errors?.kind}>
         <option value="company">Entreprise</option>
         <option value="individual">Indépendant</option>
       </SelectField>
 
-      <SelectField label="Secteur d'activité" name="sector" defaultValue={state.values?.sector ?? ''} error={state.errors?.sector}>
+      <SelectField label="Secteur d'activité" name="sector" value={sector} onChange={(e) => setSector(e.target.value)} error={state.errors?.sector}>
         <option value="" disabled>
           Choisir un secteur
         </option>
@@ -72,7 +87,8 @@ export function CreateOrganizationForm() {
         autoComplete="tel"
         required
         prefix="+226"
-        defaultValue={state.values?.whatsapp}
+        value={whatsapp}
+        onChange={(e) => setWhatsapp(e.target.value)}
         error={state.errors?.whatsapp}
         hint="Vos clients vous écriront sur ce numéro."
       />
