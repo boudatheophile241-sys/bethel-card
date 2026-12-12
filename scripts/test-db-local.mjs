@@ -23,6 +23,9 @@ const SUPABASE_SHIM = `
 create role anon nologin noinherit;
 create role authenticated nologin noinherit;
 create role service_role nologin noinherit bypassrls;
+-- Droits par défaut du projet hébergé : les nouvelles tables reçoivent
+-- REFERENCES, TRIGGER, TRUNCATE et MAINTAIN pour les rôles de l'API.
+alter default privileges in schema public grant references, trigger, truncate, maintain on tables to anon, authenticated, service_role;
 create schema auth;
 create schema extensions;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
@@ -41,6 +44,25 @@ create function auth.uid() returns uuid language sql stable as $$
   select nullif(auth.jwt() ->> 'sub', '')::uuid
 $$;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
+
+-- Stockage : le strict nécessaire pour tester les politiques (Supabase Storage).
+create schema storage;
+grant usage on schema storage to anon, authenticated, service_role;
+create table storage.buckets (
+  id text primary key, name text not null, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]
+);
+create table storage.objects (
+  id uuid primary key default gen_random_uuid(),
+  bucket_id text references storage.buckets (id),
+  name text not null,
+  owner uuid,
+  created_at timestamptz default now(),
+  unique (bucket_id, name)
+);
+alter table storage.objects enable row level security;
+grant select, insert, update, delete on storage.objects to authenticated, service_role;
+grant select on storage.buckets to authenticated, service_role;
 
 -- Comme un projet hébergé récent : aucun droit de lecture ou d'écriture
 -- accordé par défaut aux rôles de l'API. Chaque migration déclare les siens.

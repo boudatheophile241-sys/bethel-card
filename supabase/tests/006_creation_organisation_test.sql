@@ -69,7 +69,8 @@ select is(
   true, 'L''organisation devient l''organisation courante'
 );
 select is(
-  (select count(*)::int from public.audit_log where action = 'organization.created'),
+  (select count(*)::int from public.audit_log l join public.organizations o on o.id = l.organization_id
+   where l.action = 'organization.created' and o.slug = 'sahel-forage'),
   1, 'La création est journalisée'
 );
 

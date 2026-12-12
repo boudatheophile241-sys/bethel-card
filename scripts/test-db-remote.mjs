@@ -20,7 +20,7 @@ const work = mkdtempSync(join(tmpdir(), 'bethel-tests-'))
 
 // Les assertions pgTAP renvoient des lignes TAP ; on les recueille dans une
 // table temporaire, puis la dernière instruction les renvoie avec les compteurs.
-const ASSERTIONS = 'plan|ok|is|isnt|is_empty|isnt_empty|results_eq|throws_ok|lives_ok'
+const ASSERTIONS = 'plan|ok|is|isnt|is_empty|isnt_empty|results_eq|throws_ok|throws_like|lives_ok'
 const CAPTURE = new RegExp(`^select (${ASSERTIONS})\\(`, 'gm')
 
 const RESULTS = `
