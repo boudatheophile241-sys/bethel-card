@@ -24,7 +24,7 @@ Ce que l'étape **ne contient pas** :
 |---|---|
 | Codes, QR et NFC, adresse `/c/{code}` | 3 |
 | Studio : choix et ordre des blocs, thèmes, brouillon de mise en page, publication | 4 |
-| Bloc Produits, galerie, vidéo, documents, réseaux sociaux, rendez-vous | 4 (blocs du Studio) |
+| Galerie, vidéo, documents, réseaux sociaux, rendez-vous | 4 (blocs du Studio) |
 | Demandes enregistrées, boîte de réception, statuts, notes, relance, statistiques | 5 |
 | Signalement d'une page, modération | 6 |
 
@@ -46,7 +46,7 @@ L'étape est longue. Je la découpe en trois parties, et je te montre le résult
 
 | # | Livrable | Détail |
 |---|---|---|
-| 1 | Tables | `departments`, `member_profiles`, `services`, `projects`, `project_media`, `media` (schéma de la phase 0, § 4 et § 6) ; `pages` est créée à l'étape 4 avec le Studio |
+| 1 | Tables | `departments`, `member_profiles`, `services`, `products` (si décision 3 validée), `projects`, `project_media`, `media` (schéma de la phase 0, § 4 et § 6) ; `pages` est créée à l'étape 4 avec le Studio |
 | 2 | RLS et droits | lecture et écriture par les membres gestionnaires (propriétaire, administrateur) ; droits écrits table par table (leçon de l'étape 1, ADR 0011) |
 | 3 | Images | bucket Storage `public-media`, chemins `org/{organization_id}/…`, politiques Storage fondées sur l'appartenance ; JPEG, PNG ou WebP uniquement, **pas de SVG** ; taille maximale à l'envoi |
 | 4 | Traitement des images | chaque image est **réencodée côté serveur** (WebP, 2 000 px maximum) et ses **métadonnées sont retirées**, notamment la position GPS que les téléphones enregistrent dans les photos |
@@ -107,7 +107,9 @@ Cette décision sera consignée dans l'**ADR 0013**.
 
 ### Décision 3 — Le bloc Produits
 
-Il fait partie du Studio v1 et n'est disponible qu'à partir de Business. **Ma recommandation :** le construire à l'étape 4, avec les autres blocs du Studio, pour garder l'étape 2 centrée sur la promesse principale : services, équipe, réalisations, contact.
+Il fait partie du Studio v1 et n'est disponible qu'à partir de Business (droit `max_products` : 0 en Starter).
+
+**Recommandation révisée (2026-12-12), après le contenu du premier client pilote :** l'offre d'AGM Énergie (solaire, forage, pompage) repose surtout sur des **kits avec un prix affiché** (« à partir de 950 000 FCFA »). C'est le cas de beaucoup d'entreprises des secteurs prioritaires. Je recommande donc d'inclure les **produits** dès l'étape 2 : la table `products` (schéma de la phase 0, § 6), leur saisie dans `/espace` et une section Produits sur la page. Le bouton d'un produit ouvre WhatsApp avec le nom du kit, comme les services. Pas de panier ni de paiement. Coût : environ une journée de plus sur l'étape, car la table suit exactement le modèle des services.
 
 ## Le nom de domaine
 
@@ -155,7 +157,7 @@ docs/decisions/0013-lecture-publique.md
 | Projet Supabase « dev » | prêt | — |
 | **Compte Vercel** relié à GitHub | à créer (partie 2c) | toi |
 | **Un iPhone et un Android** pour l'essai de la vCard | à prévoir (partie 2c) | toi |
-| **Contenu réaliste** : logo, quelques photos de chantier, 3 à 5 services d'une vraie entreprise du pilote (forage, solaire ou BTP), avec son accord | souhaité dès la partie 2a | toi |
+| **Contenu réaliste** : premier client pilote AGM Énergie (logo, 4 affiches de kits, 7 domaines, téléphones) reçu le 2026-12-12 ; fiche locale `contenu-pilote/agm-energie/fiche-contenu.md`, hors Git. Manquent : numéro WhatsApp, e-mail, horaires, photos de chantiers, équipe, accord écrit | en cours | toi, avec le client |
 | Domaine `bethelcard.com` | non acheté ; nécessaire avant l'étape 3 | toi |
 | Playwright | installé par npm (partie 2c) | moi |
 
