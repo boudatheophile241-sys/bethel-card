@@ -81,7 +81,7 @@ Elles seront consignées en ADR.
 | Tests de base de données | **pgTAP** via `supabase test db` | outil standard Supabase ; teste la RLS directement dans Postgres, en se faisant passer pour chaque rôle |
 | Tests unitaires | **Vitest** | rapide, compatible TypeScript |
 | Tests de bout en bout | Playwright, **à partir de l'étape 2** | pas utile tant qu'il n'y a pas de parcours public |
-| Base locale | Supabase local (Docker) | migrations testées avant tout envoi en ligne ; aucune donnée réelle en local |
+| Base de test | projet Supabase « dev » **hébergé** (choix du fondateur, pas de Docker sur le poste) ; vérification rapide locale avec PGlite ; Supabase local dans Docker **en intégration continue** (ADR 0011) | aucune donnée réelle dans le projet « dev » |
 | Clés | `.env.local` (jamais commité), `.env.example` commité ; clé de service uniquement côté serveur | |
 | Version de Node | 24 (celle du poste), fixée dans `package.json` et dans l'intégration continue | |
 
@@ -92,23 +92,19 @@ Elles seront consignées en ADR.
 | Node 24, npm | installés | — |
 | CLI Vercel | installée | — |
 | CLI Supabase | utilisée par `npx supabase`, rien à installer | — |
-| **Docker Desktop** (nécessaire au Supabase local et aux tests RLS) | **absent** | **à fournir : installation par toi** (voir ci-dessous) |
+| Docker Desktop | **non retenu sur le poste** (ADR 0011) ; utilisé seulement par GitHub Actions | — |
 | **Projet Supabase « dev »** (en ligne) | à créer | **toi** : compte Supabase, région Europe (Francfort ou Paris, la plus proche du Burkina avec un bon réseau) |
 | Projet Supabase « prod » | plus tard (avant le pilote) | toi |
 | Projet Vercel relié à GitHub | plus tard (étape 2, première page publique) | toi |
-| Fournisseur d'e-mail (Resend) | en local, les e-mails sont capturés par Supabase (Inbucket) ; compte Resend avant la mise en ligne | toi, plus tard |
+| Fournisseur d'e-mail (Resend) | en développement, les e-mails de vérification sont écrits dans le terminal (non envoyés) ; compte Resend avant la mise en ligne | toi, plus tard |
 | Domaine `bethelcard.com` | à vérifier : est-il déjà acheté ? | toi |
 
-### Docker Desktop : pourquoi et comment
+### Base de test : projet hébergé (décision du 2026-12-12)
 
-Le Supabase local fait tourner Postgres, Auth et Storage dans des conteneurs Docker. Sans lui, les tests RLS doivent tourner contre le projet « dev » en ligne : c'est plus lent, et ce projet se pollue de données de test.
-
-Installation, à faire par toi parce qu'elle demande des droits administrateur et un redémarrage :
-1. Télécharger Docker Desktop pour Windows depuis le site officiel de Docker.
-2. L'installer avec l'option WSL 2, puis redémarrer.
-3. Le lancer une fois et attendre qu'il indique « Engine running ».
-
-Docker Desktop demande environ 4 Go de mémoire vive pendant les tests. Si ton ordinateur ne le supporte pas, il y a une autre possibilité : les tests tournent contre le projet « dev » en ligne et dans GitHub Actions.
+Le fondateur a choisi un projet Supabase « dev » hébergé plutôt que d'installer Docker. Les tests de base de données tournent de trois façons (détail dans l'ADR 0011) :
+1. `npm run test:db` : vérification rapide sur le poste, sans Docker (PGlite) ;
+2. `npm run test:db:remote` : sur le projet « dev » hébergé ;
+3. dans GitHub Actions, sur un vrai Supabase local : c'est la référence.
 
 ## Tests prévus (critère de sortie)
 

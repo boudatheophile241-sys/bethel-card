@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'etape-*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    name: Types, lint, tests unitaires, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build (variables publiques factices, aucun secret)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_factice_pour_build_0000
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+
+  base-de-donnees:
+    name: Migrations et tests RLS (Supabase local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Vérification rapide (PGlite)
+        run: npm run test:db
+      - name: Démarrer Supabase en local (Docker)
+        run: npx supabase start
+      - name: Tests pgTAP sur un vrai Supabase
+        run: npx supabase test db
+      - if: always()
+        run: npx supabase stop --no-backup

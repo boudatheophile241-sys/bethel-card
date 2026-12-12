@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Identité visuelle Bethel Card (CLAUDE.md § 5). */
+@theme {
+  --color-vert: #127a50;
+  --color-vert-profond: #0e5c3d;
+  --color-nuit: #0a1f17;
+  --color-menthe: #5ee3a1;
+  --color-brume: #ddefe5;
+  --color-encre: #0c1f18;
+  --color-ardoise: #4a5a53;
+  --color-neige: #f5f7f6;
+  --color-bordure: #e3e9e6;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-texte: #0b2e18;
+
+  /* Statuts */
+  --color-nouveau-fond: #fff4df;
+  --color-nouveau: #8a4b00;
+  --color-erreur-fond: #fdecea;
+  --color-erreur: #b42318;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-titre: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-neige);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-vert);
+  outline-offset: 2px;
+}

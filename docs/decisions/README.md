@@ -14,6 +14,8 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0008](0008-securite-formulaires-et-comptes.md) | Captcha, limitation de débit, double authentification | Acceptée | 2026-12-12 |
 | [0009](0009-adresses-et-confirmation.md) | Adresses, domaines, confirmation de l'e-mail, vitrine | Acceptée | 2026-12-12 |
 | [0010](0010-paiement-manuel-et-essai.md) | Paiement manuel, essai gratuit, montée en gamme | Acceptée | 2026-12-12 |
+| [0011](0011-outillage-et-base-de-test.md) | Outillage et base de données de test | Acceptée | 2026-12-12 |
+| [0012](0012-verification-email-maison.md) | Vérification de l'adresse e-mail par nos propres jetons | Acceptée | 2026-12-12 |
 
 ## Modèle
 
