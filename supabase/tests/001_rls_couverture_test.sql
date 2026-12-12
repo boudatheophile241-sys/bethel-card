@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = extensions, public;
 
-select plan(4);
+select plan(6);
 
 select is(
   (
@@ -55,6 +55,36 @@ select is(
   ),
   '{}'::text[],
   'Personne ne peut modifier, supprimer ou vider le journal d''audit'
+);
+
+-- Les projets hébergés n'accordent plus de droits par défaut : chaque table
+-- doit déclarer les siens (migration 20261212000400).
+select is(
+  (
+    select coalesce(array_agg(c.relname::text order by c.relname), '{}')
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and c.relname <> 'email_verifications'
+      and not has_table_privilege('authenticated', c.oid, 'SELECT')
+  ),
+  '{}'::text[],
+  'authenticated peut lire chaque table métier (la RLS filtre les lignes)'
+);
+
+select is(
+  (
+    select coalesce(array_agg(c.relname::text order by c.relname), '{}')
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and not (has_table_privilege('service_role', c.oid, 'SELECT')
+               and has_table_privilege('service_role', c.oid, 'INSERT'))
+  ),
+  '{}'::text[],
+  'Le serveur (service_role) peut lire et écrire chaque table'
 );
 
 select * from finish();

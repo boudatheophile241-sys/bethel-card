@@ -42,10 +42,8 @@ create function auth.uid() returns uuid language sql stable as $$
 $$;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 
--- Privilèges par défaut de Supabase sur le schéma public.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Comme un projet hébergé récent : aucun droit de lecture ou d'écriture
+-- accordé par défaut aux rôles de l'API. Chaque migration déclare les siens.
 `
 
 function sqlFiles(dir) {

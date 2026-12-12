@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "node scripts/test-db-local.mjs",
-    "test:db:remote": "supabase test db --linked",
+    "test:db:remote": "node scripts/test-db-remote.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:db"
   },
   "dependencies": {
