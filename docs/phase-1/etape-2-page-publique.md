@@ -103,11 +103,11 @@ Les visiteurs n'ont aucun droit sur les tables (rôle `anon`, étape 1). Trois p
 | B. Politiques RLS pour `anon` sur chaque table | standard Supabase | la règle du quota et de la version minimale devient difficile à exprimer en RLS, et le risque d'exposer une colonne privée augmente |
 | C. Clé secrète côté serveur | simple | contraire à CLAUDE.md : la clé de service ne sert qu'à des opérations précises ; une erreur de filtre exposerait tout |
 
-Cette décision sera consignée dans l'**ADR 0013**.
+Cette décision sera consignée dans l'**ADR 0014**.
 
 ### Décision 3 — Le bloc Produits
 
-Il fait partie du Studio v1 et n'est disponible qu'à partir de Business (droit `max_products` : 0 en Starter).
+**Validée par le fondateur le 2026-12-12 : produits dès l’étape 2 (ADR 0013).** Disponible à partir de Business (droit `max_products` : 0 en Starter).
 
 **Recommandation révisée (2026-12-12), après le contenu du premier client pilote :** l'offre d'AGM Énergie (solaire, forage, pompage) repose surtout sur des **kits avec un prix affiché** (« à partir de 950 000 FCFA »). C'est le cas de beaucoup d'entreprises des secteurs prioritaires. Je recommande donc d'inclure les **produits** dès l'étape 2 : la table `products` (schéma de la phase 0, § 6), leur saisie dans `/espace` et une section Produits sur la page. Le bouton d'un produit ouvre WhatsApp avec le nom du kit, comme les services. Pas de panier ni de paiement. Coût : environ une journée de plus sur l'étape, car la table suit exactement le modèle des services.
 
@@ -136,7 +136,7 @@ src/lib/public-page/                                  lecture des données publi
 src/app/espace/(contenu)/…                            écrans de saisie
 src/app/[entreprise]/…                                page publique, fiche, réalisations, vCard
 tests/e2e/…                                           Playwright (2c)
-docs/decisions/0013-lecture-publique.md
+docs/decisions/0014-lecture-publique.md
 ```
 
 ## Décisions prises à cette étape (sous réserve de validation)

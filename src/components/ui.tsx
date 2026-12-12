@@ -136,3 +136,99 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
     </main>
   )
 }
+
+type TextAreaProps = ComponentProps<'textarea'> & { label: string; name: string; error?: string; hint?: ReactNode }
+
+export function TextArea({ label, name, error, hint, rows = 4, ...props }: TextAreaProps) {
+  const describedBy = [error ? `${name}-erreur` : null, hint ? `${name}-aide` : null].filter(Boolean).join(' ')
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={name} className="text-sm font-semibold text-encre">
+        {label}
+      </label>
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy || undefined}
+        className={`rounded-xl border bg-white px-3.5 py-2.5 text-[15px] text-encre outline-none focus:border-vert ${
+          error ? 'border-erreur' : 'border-bordure'
+        }`}
+        {...props}
+      />
+      {hint ? (
+        <p id={`${name}-aide`} className="text-[13px] text-ardoise">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${name}-erreur`} className="text-[13px] font-medium text-erreur">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+export function Checkbox({ label, hint, ...props }: ComponentProps<'input'> & { label: string; hint?: string }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+      <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-vert" {...props} />
+      <span className="text-[15px] text-encre">
+        {label}
+        {hint ? <span className="block text-[13px] text-ardoise">{hint}</span> : null}
+      </span>
+    </label>
+  )
+}
+
+/** Publié / Brouillon : choix explicite à chaque enregistrement. */
+export function PublicationChoice({ defaultValue }: { defaultValue: 'draft' | 'published' }) {
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-sm font-semibold text-encre">Visibilité sur la page</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {(
+          [
+            ['published', 'Publié', 'Visible par les visiteurs'],
+            ['draft', 'Brouillon', 'Visible seulement ici'],
+          ] as const
+        ).map(([value, title, hint]) => (
+          <label
+            key={value}
+            className="flex min-h-11 cursor-pointer flex-col rounded-xl border border-bordure bg-white px-3.5 py-2.5 has-[:checked]:border-vert has-[:checked]:bg-brume"
+          >
+            <span className="flex items-center gap-2 text-[15px] font-semibold">
+              <input
+                type="radio"
+                name="publication_status"
+                value={value}
+                defaultChecked={defaultValue === value}
+                className="accent-vert"
+              />
+              {title}
+            </span>
+            <span className="text-[13px] text-ardoise">{hint}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+export function StatusBadge({ status }: { status: 'draft' | 'published' }) {
+  return status === 'published' ? (
+    <span className="rounded-full bg-brume px-2.5 py-0.5 text-[12px] font-semibold text-vert-profond">Publié</span>
+  ) : (
+    <span className="rounded-full bg-archive-fond px-2.5 py-0.5 text-[12px] font-semibold text-archive">Brouillon</span>
+  )
+}
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <section className={`rounded-2xl border border-bordure bg-white p-5 sm:p-6 ${className}`}>{children}</section>
+}
+
+export function ButtonLink({ className = '', ...props }: ComponentProps<typeof Link>) {
+  return <Link className={`${base} bg-vert text-white hover:bg-vert-profond ${className}`} {...props} />
+}

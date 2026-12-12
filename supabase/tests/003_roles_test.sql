@@ -92,7 +92,7 @@ select is((select count(*)::int from public.organizations), 0,
 reset role;
 select pg_temp.as_user('d0000000-0000-0000-0000-000000000001', 'aal2');
 set local role authenticated;
-select is((select count(*)::int from public.organizations), 2,
+select is((select count(*)::int from public.organizations where slug in ('entreprise-a', 'entreprise-b')), 2,
   'Avec double authentification, le staff lit les organisations');
 select is_empty(
   $$ update public.organizations set name = 'Modifiée par le staff' returning id $$,

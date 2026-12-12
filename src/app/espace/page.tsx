@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { signOut } from '@/app/(auth)/actions'
-import { Alert, Logo } from '@/components/ui'
+import { Alert } from '@/components/ui'
 import { requireCurrentMembership, requireUser } from '@/lib/auth/guards'
 import { createClient } from '@/lib/supabase/server'
 import { ResendVerification } from './resend'
@@ -87,22 +86,8 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
 
 export default function Page({ searchParams }: { searchParams: Promise<{ email?: string }> }) {
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-bordure bg-white">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
-          <Logo />
-          <form action={signOut}>
-            <button type="submit" className="min-h-11 px-2 text-sm font-semibold text-ardoise hover:text-encre">
-              Se déconnecter
-            </button>
-          </form>
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">
-        <Suspense fallback={<p className="text-sm text-ardoise">Chargement…</p>}>
-          <Dashboard searchParams={searchParams} />
-        </Suspense>
-      </main>
-    </div>
+    <Suspense fallback={<p className="text-sm text-ardoise">Chargement…</p>}>
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
   )
 }

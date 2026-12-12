@@ -45,3 +45,4 @@ next-env.d.ts
 
 # Contenu des clients pilotes : jamais dans le dépôt public
 /contenu-pilote/
+/public/_pilote/

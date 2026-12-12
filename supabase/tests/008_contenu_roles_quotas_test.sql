@@ -24,7 +24,7 @@ language sql as $$
     json_build_object('sub', p_id, 'role', 'authenticated', 'aal', 'aal1')::text, true);
 $$;
 
-select plan(17);
+select plan(20);
 
 -- ------------------------------------------------------------- simple membre
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000003');
@@ -125,6 +125,19 @@ select lives_ok(
          service_area = 'Tout le Burkina Faso', extra_phones = array['+22667580212']
      where id = '0a000000-0000-0000-0000-00000000000a' $$,
   'Le propriétaire complète la présentation de son entreprise'
+);
+
+select is(
+  (select value from public.org_entitlements('0a000000-0000-0000-0000-00000000000a') where key = 'max_services'),
+  '6'::jsonb, 'Un membre lit les limites de son offre (Starter : 6 services)'
+);
+select throws_ok(
+  $$ select * from public.org_entitlements('0b000000-0000-0000-0000-00000000000b') $$,
+  '42501', null, 'Les limites d''une autre organisation ne sont pas lisibles'
+);
+select throws_ok(
+  $$ update public.organizations set opening_hours = '"24/7"'::jsonb where id = '0a000000-0000-0000-0000-00000000000a' $$,
+  '23514', null, 'Les horaires sont un objet structuré'
 );
 
 reset role;

@@ -16,6 +16,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0010](0010-paiement-manuel-et-essai.md) | Paiement manuel, essai gratuit, montée en gamme | Acceptée | 2026-12-12 |
 | [0011](0011-outillage-et-base-de-test.md) | Outillage et base de données de test | Acceptée | 2026-12-12 |
 | [0012](0012-verification-email-maison.md) | Vérification de l'adresse e-mail par nos propres jetons | Acceptée | 2026-12-12 |
+| [0013](0013-contenu-images-quotas.md) | Contenu de la page : images, quotas et produits | Acceptée | 2026-12-12 |
 
 ## Modèle
 

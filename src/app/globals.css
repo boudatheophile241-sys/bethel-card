@@ -19,6 +19,8 @@
   --color-nouveau: #8a4b00;
   --color-erreur-fond: #fdecea;
   --color-erreur: #b42318;
+  --color-archive-fond: #eef1f0;
+  --color-archive: #3d4a44;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-titre: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;

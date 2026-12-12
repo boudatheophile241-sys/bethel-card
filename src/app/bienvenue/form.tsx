@@ -21,8 +21,11 @@ export function CreateOrganizationForm() {
 
   return (
     <form
-      // Envoi manuel : avec action={…}, React vide le formulaire après l'envoi et
-      // une liste déroulante perd sa valeur en cas d'erreur de validation.
+      // Envoi manuel : avec action={…} seul, React vide le formulaire après
+      // l'envoi et une liste déroulante perd sa valeur en cas d'erreur.
+      // L'action reste déclarée : avant l'hydratation, l'envoi part en POST à
+      // l'action serveur, jamais en GET (le numéro ne finit pas dans l'adresse).
+      action={action}
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
