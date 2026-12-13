@@ -16,7 +16,7 @@ Objectif : une adresse `*.vercel.app` **protégée** pour montrer la page d'AGM 
    | `SUPABASE_SECRET_KEY` | clé `sb_secret_…` | cocher **Sensitive** |
 
    `NEXT_PUBLIC_SITE_URL` peut rester vide : l'adresse de la branche est prise automatiquement. Ne colle jamais ces valeurs dans la conversation.
-4. **Déployer la branche `etape-2-page-publique`** (pas `main`, qui n'a que l'étape 1) : *Settings › Git › Production Branch* = `etape-2-page-publique` pour la durée du test. On remettra `main` après la fusion.
+4. **Branche de production** : réglée sur `etape-2-page-publique` (fait le 2026-12-13). On remettra `main` après la fusion.
 5. **Protéger le site** tant que la page contient l'équipe et les chiffres inventés : *Settings › Deployment Protection* › **Vercel Authentication** sur « All Deployments » (offre Hobby : « Standard Protection » protège déjà les aperçus). Pour montrer la page à quelqu'un sans compte Vercel, crée un lien de partage (*Share* sur le déploiement).
 6. **Supabase › Authentication › URL Configuration** : ajouter l'adresse Vercel (`https://….vercel.app/**`) dans *Redirect URLs*, pour que la connexion et la vérification d'e-mail fonctionnent sur le site de test.
 
