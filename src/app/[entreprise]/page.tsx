@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Suspense } from 'react'
 import { isIconName } from '@/components/icons'
 import { OpenNow, ShareButton } from '@/components/public/client'
 import {
@@ -11,7 +10,6 @@ import {
   MemberAvatar,
   OrgLogo,
   OutlineLink,
-  PageSkeleton,
   ProjectCard,
   PublicFooter,
   QuickAction,
@@ -75,12 +73,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
 }
 
+// Pas de Suspense autour du contenu : la première visite d'une adresse attend le
+// rendu (une fois), puis la page entière est servie depuis le cache avec son
+// contenu directement dans le HTML, affiché sans attendre de script (3G).
 export default function CompanyPage({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <CompanyContent params={params} />
-    </Suspense>
-  )
+  return <CompanyContent params={params} />
 }
 
 async function CompanyContent({ params }: { params: Params }) {

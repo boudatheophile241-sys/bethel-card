@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
-import { Suspense } from 'react'
-import { BackLink, DemoNotice, PageSkeleton, PublicFooter, SoftLink } from '@/components/public/parts'
+import { BackLink, DemoNotice, PublicFooter, SoftLink } from '@/components/public/parts'
 import { quoteMessage, whatsappLink } from '@/lib/public/links'
 import { getPublicPage, getPublicProject, mediaUrl, normalizeSlug, siteUrl } from '@/lib/public/page-data'
 
@@ -36,11 +35,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default function ProjectPage({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <ProjectContent params={params} />
-    </Suspense>
-  )
+  return <ProjectContent params={params} />
 }
 
 async function ProjectContent({ params }: { params: Params }) {

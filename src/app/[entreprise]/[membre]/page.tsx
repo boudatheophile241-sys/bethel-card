@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { Suspense } from 'react'
-import { ACTION_PATHS, BackLink, DemoNotice, MemberAvatar, OutlineLink, PageSkeleton, PublicFooter, Stroke, WhatsAppButton } from '@/components/public/parts'
+import { ACTION_PATHS, BackLink, DemoNotice, MemberAvatar, OutlineLink, PublicFooter, Stroke, WhatsAppButton } from '@/components/public/parts'
 import { formatPhone, mailtoLink, telLink, whatsappLink } from '@/lib/public/links'
 import { getPublicPage, mediaUrl, normalizeSlug, siteUrl } from '@/lib/public/page-data'
 
@@ -34,11 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default function MemberPage({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <MemberContent params={params} />
-    </Suspense>
-  )
+  return <MemberContent params={params} />
 }
 
 async function MemberContent({ params }: { params: Params }) {
