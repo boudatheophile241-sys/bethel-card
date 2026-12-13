@@ -24,3 +24,9 @@ L'ADR 0006 fixe les règles des supports : codes permanents, redirection 307, hi
 - La limitation du nombre d'activations par utilisateur (contre l'essai de codes au hasard) reste à faire, avec la limitation de débit des formulaires publics (étape 5) ; le quota de l'offre en limite déjà l'effet.
 - Pour accéder à l'administration, un compte doit être inscrit dans `staff_members` (rôle « opérations » ou « super admin ») : opération manuelle sur la base, journalisée dans ce document lorsqu'elle est faite.
 - Le choix d'un support à garder visible au-delà du quota (`keep_visible` du schéma de phase 0) est reporté ; la règle actuelle garde les plus anciens.
+
+## Journal des accès personnel
+
+| Date | Base | Compte | Rôle |
+|---|---|---|---|
+| 2026-12-13 | test (dev) | compte du fondateur | super admin (entrée aussi dans `audit_log`, action `staff.granted`) |
