@@ -35,3 +35,19 @@ L'étape 2b ouvre la page entreprise aux visiteurs. Ceux-ci n'ont aucun droit su
   - HTML de la page pilote : 13 Ko compressé, contenu lisible sans JavaScript ;
   - JavaScript : 182 Ko compressés, dont environ 178 Ko pour React et le routeur Next.js (même poids sur la page de connexion) ;
   - l'objectif de 100 Ko n'est pas atteignable avec ce socle sans travail spécifique. Le JavaScript ne bloque pas l'affichage. La mesure Lighthouse en 3G se fera sur le déploiement de test.
+
+## Mesures sur le déploiement de test (2026-12-13, bethel-card.vercel.app)
+Lighthouse mobile, 3G (300 ms, 700 kbit/s), processeur ralenti 4 fois :
+
+| Mesure | Simulée | Réseau réellement bridé |
+|---|---|---|
+| Premier affichage | 1,9 s | 4,5 s |
+| Plus grand élément | 5,2 s | 4,5 s |
+| Blocage du fil principal | 850 ms | 2,8 s |
+
+- Accessibilité 100, bonnes pratiques 100, aucune requête tierce, 280 Ko transférés.
+- Page de connexion, très simple, dans les mêmes conditions : premier affichage à 2,8 s. Le socle React et Next.js coûte donc déjà cher sur un téléphone modeste.
+- Deux changements appliqués :
+  - le contenu de la page entreprise est directement dans le HTML, sans attendre un script ;
+  - le flou d'arrière-plan est retiré.
+- Reste à comprendre : 3 s de « Style & Layout », par recalculs forcés non attribués (contre 0,9 s sur la page de connexion). Objectif « moins de 3 s en 3G » **non atteint** sur appareil lent ; à reprendre avant le pilote.
