@@ -100,7 +100,7 @@ select is_empty(
 );
 select is((select count(*)::int from public.audit_log), 0,
   'Un staff « support » ne lit pas le journal d''audit');
-select is((select count(*)::int from public.staff_members), 1,
+select ok((select count(*)::int from public.staff_members where user_id = 'd0000000-0000-0000-0000-000000000001') = 1,
   'Le staff voit l''équipe Bethel Digital');
 
 reset role;

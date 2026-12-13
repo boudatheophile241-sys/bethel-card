@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import { publicEnv } from '@/lib/env'
 import { SLUG_MAX, SLUG_PATTERN } from '@/lib/validation/slug'
 import type { OpeningHours } from '@/lib/content/days'
+import type { RawLayout } from '@/lib/studio/layout'
 
 // Lecture des pages publiques (ADR 0014). Les règles de visibilité (publié,
 // quotas, version minimale, suspension) sont appliquées par les fonctions SQL
@@ -92,6 +93,10 @@ export type PublicPage =
       products: PublicProduct[]
       projects: PublicProjectCard[]
       team: PublicMember[]
+      /** Mise en page publiée dans le Studio ; null si rien n'est publié. */
+      layout: RawLayout
+      /** Blocs permis par l'offre, pour la mise en page par défaut. */
+      studio_blocks: 'all' | 'essentials' | 'none' | null
     }
 
 export type PublicProject = {

@@ -65,6 +65,14 @@ Le bloc « Demande de devis » garde son comportement actuel (WhatsApp prérempl
 2. Réordonner : boutons « monter » et « descendre » ; glisser-déposer plus tard si les essais le demandent.
 3. Testeur du critère de sortie : une personne d'AGM Énergie, sur sa vraie page.
 
+## Avancement
+
+| Partie | État |
+|---|---|
+| 4a | faite le 2026-12-13 : tables et tests (17 assertions), schéma et tests (13), page publique rendue par blocs, page AGM identique (mêmes sections, textes et liens) |
+| 4b | à faire |
+| 4c | à faire |
+
 ## Fichiers prévus
 
 - `supabase/migrations/…_studio.sql` et `supabase/tests/012_studio_test.sql`

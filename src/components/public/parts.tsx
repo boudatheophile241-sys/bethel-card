@@ -27,15 +27,30 @@ export function Stroke({ path, className = 'h-5 w-5', width = 1.75 }: { path: st
   )
 }
 
-export function Section({ id, title, children, action }: { id: string; title: string; children: ReactNode; action?: ReactNode }) {
+export function Section({
+  id,
+  title,
+  intro,
+  children,
+  action,
+  className,
+}: {
+  id: string
+  title: string
+  intro?: string
+  children: ReactNode
+  action?: ReactNode
+  className?: string
+}) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className="scroll-mt-4 px-4 pt-8">
+    <section id={id} aria-labelledby={`${id}-titre`} className={`scroll-mt-4 px-4 pt-8 ${className ?? ''}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id={`${id}-titre`} className="font-titre text-xl font-semibold">
           {title}
         </h2>
         {action}
       </div>
+      {intro && <p className="-mt-1 mb-3 text-[15px] leading-relaxed text-ardoise">{intro}</p>}
       {children}
     </section>
   )
