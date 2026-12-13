@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Alert } from '@/components/ui'
 import { requireCurrentMembership, requireUser } from '@/lib/auth/guards'
+import { siteUrl } from '@/lib/public/page-data'
 import { createClient } from '@/lib/supabase/server'
 import { ResendVerification } from './resend'
 
@@ -46,8 +47,8 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
         <h1 className="mt-1 font-titre text-2xl font-semibold">{org.name}</h1>
         <dl className="mt-4 grid gap-3 text-[15px] sm:grid-cols-2">
           <div>
-            <dt className="text-[13px] text-ardoise">Adresse réservée</dt>
-            <dd className="font-medium">bethelcard.com/{org.slug}</dd>
+            <dt className="text-[13px] text-ardoise">Adresse de votre page</dt>
+            <dd className="break-all font-medium">{siteUrl(`/${org.slug}`).replace(/^https?:\/\//, '')}</dd>
           </div>
           <div>
             <dt className="text-[13px] text-ardoise">Votre rôle</dt>
@@ -64,10 +65,19 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
             </dd>
           </div>
         </dl>
-        <p className="mt-4 rounded-xl bg-neige px-4 py-3 text-[13px] text-ardoise">
-          En construction : la page publique de votre entreprise arrive à l&apos;étape suivante du projet. Votre
-          adresse est déjà réservée.
-        </p>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <a
+            href={`/${org.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-vert px-5 text-[15px] font-semibold text-white hover:bg-vert-profond"
+          >
+            Voir ma page publique
+          </a>
+          <p className="text-[13px] text-ardoise">
+            C&apos;est la page que voient vos clients. Ici, dans votre espace, vous la modifiez.
+          </p>
+        </div>
       </section>
 
       {!verified ? (

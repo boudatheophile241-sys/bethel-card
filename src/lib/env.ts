@@ -7,10 +7,14 @@ const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
 })
 
-// Déploiement de test Vercel sans NEXT_PUBLIC_SITE_URL : adresse stable de la branche
-// (variable système exposée par Vercel au moment du build).
+// Sans NEXT_PUBLIC_SITE_URL sur Vercel : en production, l'adresse principale du projet
+// (bethel-card.vercel.app) ; en aperçu, l'adresse de la branche. Variables système
+// exposées par Vercel au moment du build.
 function vercelUrl() {
-  const host = process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL || process.env.NEXT_PUBLIC_VERCEL_URL
+  const host =
+    process.env.NEXT_PUBLIC_VERCEL_ENV === 'production'
+      ? process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      : process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL || process.env.NEXT_PUBLIC_VERCEL_URL
   return host ? `https://${host}` : undefined
 }
 
