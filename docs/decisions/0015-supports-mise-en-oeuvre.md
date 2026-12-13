@@ -1,4 +1,4 @@
-# ADR 0015 — Supports : mise en œuvre (étape 3a)
+# ADR 0015 — Supports : mise en œuvre (étapes 3a et 3b)
 
 - Date : 2026-12-13
 - Statut : Acceptée
@@ -15,8 +15,12 @@ L'ADR 0006 fixe les règles des supports : codes permanents, redirection 307, hi
 - **Quotas** : un code inconnu ou déjà pris donne la même erreur (`code_unavailable`). Au-delà du quota de l'offre (offre expirée, rétrogradation), les supports activés en dernier mènent à la page de l'entreprise et ne sont plus modifiables ; aucun support ne tombe en erreur.
 - **Destination « devis »** prévue dans le modèle mais refusée jusqu'à l'étape 5.
 - **Codes d'essai** (`is_test`) : tant que le domaine définitif n'est pas en place, seuls des codes d'essai sont créés, jamais imprimés pour un client (décision du fondateur du 2026-12-13).
+- **QR code** généré sur le serveur avec la bibliothèque `qrcode` (licence MIT, aucun service extérieur), en SVG pour l'imprimeur et en PNG, correction d'erreur « M ». Les fichiers ne sont servis qu'aux membres de l'entreprise du support et au personnel (lecture soumise à la RLS), jamais mis en cache.
+- **Activation** : scanner un code neuf mène à `/activer/{code}` ; sans session, la connexion ramène ensuite à ce code. L'adresse de retour n'accepte que `/activer/{code}` et `/admin…` (pas de redirection ouverte).
+- **Administration minimale** (`/admin/supports`) : le personnel s'identifie avec une application d'authentification (double authentification, ADR 0008), puis crée des lots et télécharge leurs QR codes. Tant que le site n'a pas son domaine définitif, les lots sont forcés en mode essai.
 
 ## Conséquences
 - Toute nouvelle action sur un support passe par une fonction de la base ; une écriture directe par l'API est refusée.
-- La limitation du nombre d'activations par utilisateur (contre l'essai de codes au hasard) sera ajoutée avec le parcours d'activation (étape 3b).
+- La limitation du nombre d'activations par utilisateur (contre l'essai de codes au hasard) reste à faire, avec la limitation de débit des formulaires publics (étape 5) ; le quota de l'offre en limite déjà l'effet.
+- Pour accéder à l'administration, un compte doit être inscrit dans `staff_members` (rôle « opérations » ou « super admin ») : opération manuelle sur la base, journalisée dans ce document lorsqu'elle est faite.
 - Le choix d'un support à garder visible au-delà du quota (`keep_visible` du schéma de phase 0) est reporté ; la règle actuelle garde les plus anciens.

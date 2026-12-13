@@ -35,6 +35,14 @@ Ce que l'étape **ne contient pas** :
 | Console complète de Bethel Digital (paiements, modération) | 6 |
 | Boutique et commande de supports en ligne, kit d'impression en PDF | phase 2 |
 
+## Avancement
+
+| Partie | État |
+|---|---|
+| 3a | faite le 2026-12-13 : tables, tests (26 assertions), redirection `/c/{code}` |
+| 3b | faite le 2026-12-13 : activation, écran Supports (nom, destination, désactivation, historique, QR en SVG et PNG), administration des lots avec double authentification |
+| 3c | en attente des cartes NFC |
+
 ## Découpage et points de contrôle
 
 | Partie | Contenu | Point de contrôle |

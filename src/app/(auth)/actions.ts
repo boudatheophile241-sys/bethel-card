@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { safeNextPath } from '@/lib/auth/next-path'
 import { sendVerificationEmail } from '@/lib/email-verification'
 import { publicEnv } from '@/lib/env'
 import { createClient } from '@/lib/supabase/server'
@@ -74,7 +75,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     }
     return { message: 'Adresse e-mail ou mot de passe incorrect.', values }
   }
-  redirect('/espace')
+  redirect(safeNextPath(formData.get('suite')) ?? '/espace')
 }
 
 // --------------------------------------------------------- Mot de passe oublié

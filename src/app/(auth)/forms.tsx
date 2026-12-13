@@ -35,10 +35,11 @@ export function SignUpForm() {
   )
 }
 
-export function SignInForm() {
+export function SignInForm({ next }: { next?: string | null }) {
   const [state, action, pending] = useActionState(signIn, initial)
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
+      {next ? <input type="hidden" name="suite" value={next} /> : null}
       {state.message ? <Alert>{state.message}</Alert> : null}
       <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={state.values?.email} error={state.errors?.email} />
       <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required error={state.errors?.password} />
