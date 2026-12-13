@@ -109,7 +109,7 @@ Tu scannes une carte, elle ouvre la page d'AGM Énergie. Depuis ton espace, tu c
 |---|---|
 | Codes imprimés avec une adresse provisoire | décision 1 ; les codes de test sont marqués comme tels |
 | Mise en cache d'une ancienne destination par un téléphone | 307 et `no-store`, jamais 301 |
-| Code deviné ou énuméré | 6 caractères sur 29 possibles (environ 600 millions de combinaisons) ; un code non attribué ne révèle aucune information ; limitation de débit sur l'activation |
+| Code deviné ou énuméré | 6 signes parmi 31 (environ 887 millions de combinaisons) ; un code non attribué ne révèle aucune information ; limitation de débit sur l'activation |
 | Puce programmée sans `?n=1` | règle de fabrication rappelée dans l'écran de création des lots |
 | Abonnement expiré | le support fonctionne toujours et mène à la version minimale, jamais à une erreur |
 
