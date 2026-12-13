@@ -2,7 +2,7 @@
 
 > Annonce de l'étape, conforme à la méthode de CLAUDE.md (§ 7).
 >
-> **Décisions du fondateur (2026-12-13) :** 1. domaine acheté plus tard, donc **aucun QR imprimé pour un client** avant qu'il soit en place ; 2. page admin minimale  ; 3. cartes NFC à commander (NTAG215 ou NTAG216).
+> **Décisions du fondateur (2026-12-13) :** 1. domaine acheté plus tard, donc **aucun QR imprimé pour un client** avant qu'il soit en place ; 2. page admin minimale `/admin/supports` ; 3. cartes NFC à commander (NTAG215 ou NTAG216).
 
 ## Point de départ : où en est l'étape 2
 
