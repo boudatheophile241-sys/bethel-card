@@ -54,7 +54,7 @@ export function ShareButton({ title, url }: { title: string; url: string }) {
       type="button"
       onClick={share}
       aria-label={copied ? 'Lien copié' : 'Partager la page'}
-      className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-nuit/75 px-3 text-sm font-semibold text-white backdrop-blur-sm"
+      className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-nuit/80 px-3 text-sm font-semibold text-white"
     >
       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
         <circle cx="18" cy="5" r="3" />

@@ -160,7 +160,7 @@ function FullPage({ page }: { page: FullData }) {
           {cover && <Image src={cover} alt="" fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />}
           <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2">
             {place ? (
-              <span className="rounded-full bg-nuit/75 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">{place}</span>
+              <span className="rounded-full bg-nuit/80 px-2.5 py-1.5 text-xs font-semibold text-white">{place}</span>
             ) : (
               <span />
             )}
@@ -401,7 +401,7 @@ function FullPage({ page }: { page: FullData }) {
       <PublicFooter />
 
       {(org.whatsapp || quote) && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95 backdrop-blur-sm">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95">
           <div className="mx-auto flex max-w-3xl gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             {org.whatsapp && (
               <WhatsAppButton href={whatsappLink(org.whatsapp)} className="flex-1">
