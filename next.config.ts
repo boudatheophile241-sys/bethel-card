@@ -1,5 +1,13 @@
 import type { NextConfig } from "next";
 
+// Une adresse Supabase absente ou mal saisie ne doit pas casser le build :
+// les images distantes sont alors simplement refusées.
+function supabaseMediaPattern(): URL[] {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!base || !URL.canParse(base)) return []
+  return [new URL(`${base.replace(/\/$/, '')}/storage/v1/object/public/public-media/**`)]
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -8,9 +16,7 @@ const nextConfig: NextConfig = {
     // Images des pages publiques : uniquement le dossier public du stockage Supabase.
     // Déjà réduites en WebP à l'envoi ; next/image fournit en plus des tailles
     // adaptées à chaque écran (3G).
-    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/public-media/**`)]
-      : [],
+    remotePatterns: supabaseMediaPattern(),
     formats: ['image/avif', 'image/webp'],
   },
   experimental: {
