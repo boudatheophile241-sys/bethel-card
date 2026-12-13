@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { readableWithWhite } from './contrast'
+import { parseVideo } from './video'
 
 // Document de page du Studio v1 (docs/phase-0/studio-v1.md, ADR 0005, 0016).
 //
@@ -71,6 +72,20 @@ const httpsUrl = z
     }
   }, 'Lien invalide : seules les adresses https:// sont acceptées.')
 
+/** Lien facultatif : vide accepté dans le brouillon, sinon https valide. */
+const optionalHttpsUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .transform((v) => (v && v !== 'https://' ? v : undefined))
+  .refine((v) => v === undefined || httpsUrl.safeParse(v).success, 'Lien invalide : seules les adresses https:// sont acceptées.')
+
+const videoUrl = optionalHttpsUrl.refine((v) => v === undefined || parseVideo(v) !== null, 'Lien vidéo invalide : collez l’adresse d’une vidéo YouTube ou Facebook.')
+
+export const BUTTON_ACTIONS = ['quote', 'whatsapp', 'call', 'link'] as const
+const mediaId = z.uuid('Fichier invalide.')
+
 export const SOCIAL_NETWORKS = ['facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'x'] as const
 
 const block = <T extends string, S extends z.ZodRawShape>(type: T, settings: S) =>
@@ -90,6 +105,21 @@ export const blockSchema = z.discriminatedUnion('type', [
   block('social', {
     accounts: z.array(z.object({ network: z.enum(SOCIAL_NETWORKS), url: httpsUrl })).max(8, '8 comptes au plus.').default([]),
   }),
+  block('gallery', {
+    images: z.array(z.object({ mediaId, caption: text(120) })).max(24, '24 images au plus.').default([]),
+    ratio: z.enum(['square', '4:3', '16:9']).default('4:3'),
+  }),
+  block('video', { url: videoUrl }),
+  block('documents', {
+    files: z.array(z.object({ mediaId, label: text(80) })).max(5, '5 documents au plus.').default([]),
+  }),
+  block('text_button', {
+    text: text(600),
+    buttonLabel: text(40),
+    buttonAction: z.enum(BUTTON_ACTIONS).default('whatsapp'),
+    buttonUrl: optionalHttpsUrl,
+  }),
+  block('booking', { buttonLabel: text(40), url: optionalHttpsUrl }),
 ])
 export type Block = z.infer<typeof blockSchema>
 export type BlockType = Block['type']
@@ -98,6 +128,9 @@ export type BlockType = Block['type']
 export const FIXED_BLOCKS = ['header', 'actions'] as const satisfies readonly BlockType[]
 
 /** Blocs disponibles dès Starter (ADR 0005) ; les autres demandent Business. */
+/** Blocs qu'on peut placer plusieurs fois sur la page (studio-v1 § 3). */
+export const MULTIPLE_BLOCKS: readonly BlockType[] = ['gallery', 'video', 'text_button']
+
 export const ESSENTIAL_BLOCKS: readonly BlockType[] = ['header', 'actions', 'about', 'services', 'projects', 'quote', 'practical_info', 'social']
 
 export const pageDocumentSchema = z
@@ -115,9 +148,7 @@ export const pageDocumentSchema = z
     const seen = new Set<string>()
     const ids = new Set<string>()
     doc.blocks.forEach((b, index) => {
-      // Tous les blocs v1 actuels sont uniques (Galerie, Vidéo et Texte et
-      // bouton, multiples, arrivent en 4c).
-      if (seen.has(b.type)) ctx.addIssue({ code: 'custom', path: ['blocks', index], message: `Bloc « ${b.type} » en double.` })
+      if (seen.has(b.type) && !MULTIPLE_BLOCKS.includes(b.type)) ctx.addIssue({ code: 'custom', path: ['blocks', index], message: `Bloc « ${b.type} » en double.` })
       if (ids.has(b.id)) ctx.addIssue({ code: 'custom', path: ['blocks', index, 'id'], message: 'Identifiant en double.' })
       seen.add(b.type)
       ids.add(b.id)

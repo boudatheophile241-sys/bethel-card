@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Poppins } from 'next/font/google'
+import { DM_Sans, Inter, Merriweather, Poppins } from 'next/font/google'
 import './globals.css'
 
 // Polices auto-hébergées par next/font : aucune requête vers Google côté visiteur.
@@ -10,6 +10,17 @@ const poppins = Poppins({
   variable: '--font-poppins',
   display: 'swap',
 })
+
+// Polices des thèmes du Studio (studio-v1 § 4) : jamais préchargées, le
+// navigateur ne les télécharge que sur une page qui les utilise.
+const merriweather = Merriweather({
+  subsets: ['latin'],
+  weight: ['700'],
+  variable: '--font-merriweather',
+  display: 'swap',
+  preload: false,
+})
+const dmSans = DM_Sans({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-dm-sans', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   title: { default: 'Bethel Card', template: '%s · Bethel Card' },
@@ -23,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${poppins.variable}`}>
+    <html lang="fr" className={`${inter.variable} ${poppins.variable} ${merriweather.variable} ${dmSans.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   )

@@ -3,11 +3,12 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { requireOrgRole } from '@/lib/auth/guards'
-import { contentChanged } from '@/lib/content/server'
+import { randomUUID } from 'node:crypto'
+import { contentChanged, databaseMessage, uploadImage } from '@/lib/content/server'
 import { createClient } from '@/lib/supabase/server'
 import { rightsError } from '@/lib/studio/rights'
 import { SCHEMA_VERSION, pageDocumentSchema } from '@/lib/studio/schema'
-import { loadStudio } from '@/lib/studio/server'
+import { loadStudio, studioMedia, studioRights, type StudioMedia } from '@/lib/studio/server'
 
 // Écritures du Studio (étape 4b). Chaque action : rôle vérifié, document
 // validé par le schéma, droits de l'offre contrôlés, puis fonction de la base
@@ -85,4 +86,66 @@ export async function restoreVersion(versionId: string, revision: number): Promi
   if (error) return dbError(error)
   revalidatePath('/espace/studio')
   return { ok: true, revision: data as number }
+}
+
+// ----------------------------------------------------------------- fichiers
+// Photos de la Galerie et PDF du bloc Documents (Business et Enterprise).
+// Le fichier est enregistré tout de suite ; il n'apparaît sur la page qu'une
+// fois le bloc publié.
+
+export type UploadResult = { ok: true; id: string; media: StudioMedia } | { ok: false; error: string }
+
+const PDF_MAX = 10 * 1024 * 1024
+const MEDIA_COLUMNS = 'id, path, mime_type, size_bytes, width, height, alt'
+
+async function blocksAllowed(organizationId: string) {
+  const supabase = await createClient()
+  const rights = await studioRights(supabase, organizationId)
+  return { supabase, allowed: rights.blocks === 'all' }
+}
+
+export async function uploadGalleryImage(formData: FormData): Promise<UploadResult> {
+  const membership = await requireOrgRole(['owner', 'admin'])
+  const { supabase, allowed } = await blocksAllowed(membership.organizationId)
+  if (!allowed) return { ok: false, error: 'La galerie est incluse à partir de l’offre Business.' }
+
+  const result = await uploadImage(supabase, membership.organizationId, formData.get('fichier'), 'photo')
+  if (!result) return { ok: false, error: 'Choisissez une image.' }
+  if ('error' in result) return { ok: false, error: result.error }
+  const { data } = await supabase.from('media').select(MEDIA_COLUMNS).eq('id', result.id).single()
+  if (!data) return { ok: false, error: 'L’image n’a pas pu être enregistrée. Réessayez.' }
+  const [id, media] = studioMedia(data)
+  return { ok: true, id, media }
+}
+
+export async function uploadDocument(formData: FormData): Promise<UploadResult> {
+  const membership = await requireOrgRole(['owner', 'admin'])
+  const org = membership.organizationId
+  const { supabase, allowed } = await blocksAllowed(org)
+  if (!allowed) return { ok: false, error: 'Le bloc Documents est inclus à partir de l’offre Business.' }
+
+  const file = formData.get('fichier')
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'Choisissez un fichier PDF.' }
+  if (file.size > PDF_MAX) return { ok: false, error: 'Fichier trop lourd : 10 Mo au plus.' }
+  const data = Buffer.from(await file.arrayBuffer())
+  // Type réel du fichier (signature « %PDF- »), pas l'extension ni le type annoncé.
+  if (data.subarray(0, 5).toString('latin1') !== '%PDF-') return { ok: false, error: 'Ce fichier n’est pas un PDF.' }
+
+  const path = `org/${org}/${randomUUID()}.pdf`
+  const { error: storageError } = await supabase.storage
+    .from('public-media')
+    .upload(path, data, { contentType: 'application/pdf', cacheControl: '31536000', upsert: false })
+  if (storageError) return { ok: false, error: 'Le fichier n’a pas pu être enregistré. Réessayez.' }
+
+  const { data: row, error } = await supabase
+    .from('media')
+    .insert({ organization_id: org, path, kind: 'document', mime_type: 'application/pdf', size_bytes: data.length })
+    .select(MEDIA_COLUMNS)
+    .single()
+  if (error || !row) {
+    await supabase.storage.from('public-media').remove([path])
+    return { ok: false, error: error ? databaseMessage(error) : 'Le fichier n’a pas pu être enregistré. Réessayez.' }
+  }
+  const [id, media] = studioMedia(row)
+  return { ok: true, id, media }
 }

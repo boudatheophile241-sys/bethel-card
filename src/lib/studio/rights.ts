@@ -12,9 +12,14 @@ export function rightsError(doc: PageDocument, previous: PageDocument | null, ri
   if (rights.blocks === 'none') return 'Votre offre ne permet pas de modifier la page. Renouvelez-la pour retrouver le Studio.'
 
   if (rights.blocks === 'essentials') {
-    const before = new Set(previous?.blocks.map((b) => b.type) ?? [])
-    const added = doc.blocks.find((b) => !ESSENTIAL_BLOCKS.includes(b.type) && !before.has(b.type))
-    if (added) return 'Ce bloc est inclus à partir de l’offre Business.'
+    // Un bloc hors offre peut rester, changer de place ou être masqué ; il ne
+    // peut être ni ajouté (même un second exemplaire) ni modifié.
+    const before = new Map(previous?.blocks.map((b) => [b.id, b]) ?? [])
+    const same = (b: PageDocument['blocks'][number]) => {
+      const p = before.get(b.id)
+      return p !== undefined && JSON.stringify({ ...p, hidden: false }) === JSON.stringify({ ...b, hidden: false })
+    }
+    if (doc.blocks.some((b) => !ESSENTIAL_BLOCKS.includes(b.type) && !same(b))) return 'Ce bloc est inclus à partir de l’offre Business.'
   }
 
   const advanced = rights.themeLevel === 'advanced' || rights.themeLevel === 'brand'

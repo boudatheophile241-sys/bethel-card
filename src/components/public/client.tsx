@@ -66,3 +66,43 @@ export function ShareButton({ title, url }: { title: string; url: string }) {
     </button>
   )
 }
+
+/**
+ * Vidéo YouTube en « façade » : rien n'est demandé à YouTube tant que le
+ * visiteur n'a pas appuyé sur lecture ; le lecteur est alors celui du mode
+ * sans cookie (youtube-nocookie.com).
+ */
+export function VideoFacade({ embed, title }: { embed: string; title: string }) {
+  const [playing, setPlaying] = useState(false)
+  if (playing) {
+    return (
+      <iframe
+        src={embed}
+        title={title}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="aspect-video w-full rounded-2xl bg-nuit"
+      />
+    )
+  }
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setPlaying(true)}
+        className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl bg-nuit text-white"
+      >
+        <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,var(--color-vert),transparent_65%)] opacity-60" aria-hidden />
+        <span className="relative flex flex-col items-center gap-3">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-nuit">
+            <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7" fill="currentColor" aria-hidden>
+              <path d="M7 4.5v15l12.5-7.5z" />
+            </svg>
+          </span>
+          <span className="px-6 text-[15px] font-semibold">Lire la vidéo</span>
+        </span>
+      </button>
+      <p className="mt-2 text-[13px] text-ardoise">Vidéo fournie par YouTube : elle ne se charge que si vous appuyez sur lecture.</p>
+    </>
+  )
+}

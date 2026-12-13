@@ -1,4 +1,4 @@
-# ADR 0016 — Studio : mise en œuvre (étapes 4a et 4b)
+# ADR 0016 — Studio : mise en œuvre (étapes 4a, 4b et 4c)
 
 - Date : 2026-12-13
 - Statut : Acceptée
@@ -58,7 +58,33 @@ L'ADR 0004 fixe la séparation entre brouillon et version publiée, et l'ADR 000
   - Le badge « entreprise vérifiée » garde les couleurs Bethel, quel que soit le thème.
   - Fonds, polices, arrondis et densité sont enregistrables mais pas encore appliqués ; l'écran le dit. Ils arrivent en 4c.
 
+### Étape 4c : thème complet, blocs restants, modèles
+
+- **Thème complet, par variables CSS** posées sur une enveloppe commune (`ThemeRoot`) : page entreprise, fiches collaborateurs et réalisations.
+  - Fond : clair, blanc ou sombre (Nuit). En sombre, la teinte « foncée » de la couleur principale devient une teinte claire ; un test vérifie le contraste AA de chaque couleur proposée sur chaque fond. La couleur Nuit sur fond sombre est remplacée par le vert Bethel.
+  - Police des titres : Poppins, Merriweather ou DM Sans (studio-v1 § 4). Auto-hébergées, jamais préchargées : seule une page qui les utilise les télécharge.
+  - Coins (rayons des cartes) et espacement entre les sections.
+- **Cinq blocs** : Galerie, Vidéo et Texte et bouton (plusieurs exemplaires possibles), Documents et Rendez-vous (un seul).
+  - Liens : `https` seulement ; un champ vide est accepté dans le brouillon, le bloc ne s'affiche alors pas.
+  - Texte et bouton : texte simple (600 caractères, sans mise en forme ni HTML), bouton devis, WhatsApp, appel ou lien.
+  - Vidéo : YouTube ou Facebook. Rien n'est demandé à YouTube avant le clic du visiteur ; le lecteur est celui de `youtube-nocookie.com`. Facebook n'a pas de lecteur sans traceur : un bouton ouvre la vidéo chez Facebook.
+  - Rendez-vous : un bouton vers l'outil externe, sans intégration.
+- **Fichiers** (Galerie, Documents) : envoyés par une action serveur, réservés à Business et Enterprise.
+  - Photos : traitées comme les autres images (réduites en WebP).
+  - PDF : 10 Mo au plus, type réel contrôlé (signature `%PDF-`), téléchargés et non affichés dans le navigateur (`?download=nom.pdf`).
+  - La base accepte désormais `application/pdf` (type « document ») et contrôle **l'espace de stockage de l'offre** (`storage_mb`) à chaque envoi. Une entreprise sans offre active ne peut plus envoyer de fichier.
+  - La page publique ne reçoit que les médias de l'entreprise, non supprimés, cités par sa mise en page publiée (`layout_media`).
+- **Droits.** En Starter, un bloc Business déjà présent (après rétrogradation) peut être déplacé ou masqué, mais ni modifié ni dupliqué.
+- **Modèles de départ** dans le Studio (« Partir d'un modèle ») : Entreprise de services, Vitrine visuelle, Contact express. Ce sont des ordres de blocs ; les blocs déjà présents gardent leurs réglages, les autres sont retirés de la page (aucune donnée supprimée). Rien ne change en ligne avant « Publier ».
+
+### Reporté, en connaissance de cause
+
+- Options de style par bloc (fond teinté, alignement) et dispositions de galerie (carrousel, mosaïque) : la grille suffit pour le pilote.
+- Couleur proposée à partir du logo.
+- Médiathèque : un fichier retiré d'un bloc reste stocké et compte dans l'espace de l'offre, jusqu'à un écran de gestion des fichiers.
+- Détection automatique des liens suspects (étape 6).
+
 ## Conséquences
 - En Starter, les blocs Équipe et Produits ne sont plus affichés (ADR 0005). Les fiches restent accessibles à leur propre adresse. Aucune entreprise réelle n'est concernée à ce jour.
-- Les fiches collaborateurs et la page « Réalisations » ne reprennent pas encore la couleur de l'entreprise (4c).
-- Les blocs Galerie, Vidéo, Documents, Texte et bouton et Rendez-vous, ainsi que les blocs multiples, arrivent en 4c.
+- Les fiches collaborateurs et les pages « Réalisations » reprennent le thème de l'entreprise (4c).
+- Le critère de sortie de l'étape 4 (« un non-technicien crée une belle page sans aide ») reste à vérifier avec la personne d'AGM Énergie.

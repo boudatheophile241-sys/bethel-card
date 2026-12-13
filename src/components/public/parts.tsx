@@ -43,7 +43,7 @@ export function Section({
   className?: string
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className={`scroll-mt-4 px-4 pt-8 ${className ?? ''}`}>
+    <section id={id} aria-labelledby={`${id}-titre`} className={`scroll-mt-4 px-4 pt-[var(--section-gap,2rem)] ${className ?? ''}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id={`${id}-titre`} className="font-titre text-xl font-semibold">
           {title}
@@ -61,7 +61,7 @@ export function QuickAction({ href, label, path, tone = 'ink', external }: { hre
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="flex min-h-11 flex-col items-center gap-1.5 rounded-2xl bg-white px-1 py-3 text-xs font-semibold text-encre"
+      className="flex min-h-11 flex-col items-center gap-1.5 rounded-2xl bg-carte px-1 py-3 text-xs font-semibold text-encre"
     >
       <span className={tone === 'wa' ? 'text-[#1A9A55]' : 'text-encre'}>
         <Stroke path={path} className="h-[22px] w-[22px]" width={2} />
@@ -78,7 +78,7 @@ export function DesktopAction({ href, path, children, external, download }: { hr
       href={href}
       download={download || undefined}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-[#C9D4CF] bg-white px-4 text-[15px] font-semibold text-encre hover:border-encre"
+      className="flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-champ bg-carte px-4 text-[15px] font-semibold text-encre hover:border-encre"
     >
       <Stroke path={path} className="h-[18px] w-[18px]" width={2} />
       {children}
@@ -135,7 +135,7 @@ export function SoftLink({ className = '', ...props }: ComponentProps<'a'>) {
   return (
     <a
       {...props}
-      className={`inline-flex h-11 items-center rounded-xl bg-[#EEF3F0] px-3.5 text-sm font-semibold text-vert-profond ${className}`}
+      className={`inline-flex h-11 items-center rounded-xl bg-doux px-3.5 text-sm font-semibold text-vert-profond ${className}`}
     />
   )
 }
@@ -150,7 +150,7 @@ export function VerifiedBadge() {
 }
 
 export function OrgLogo({ src, name, size = 'lg' }: { src: string | null; name: string; size?: 'lg' | 'sm' }) {
-  const box = size === 'lg' ? 'h-[72px] w-[72px] rounded-[18px] border-4' : 'h-11 w-11 rounded-xl border-2'
+  const box = size === 'lg' ? 'h-[72px] w-[72px] rounded-2xl border-4' : 'h-11 w-11 rounded-xl border-2'
   if (src) {
     return (
       <span className={`relative block shrink-0 overflow-hidden border-white bg-white ${box}`}>
@@ -198,7 +198,7 @@ export function MemberAvatar({ photo, name, index, size = 'md' }: { photo: strin
 
 export function ServiceIcon({ name }: { name: IconName }) {
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brume text-vert">
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brume text-vert-profond">
       <Icon name={name} className="h-[22px] w-[22px]" />
     </span>
   )
@@ -236,10 +236,10 @@ export function PageSkeleton() {
   return (
     <div className="mx-auto max-w-3xl animate-pulse" aria-busy="true" aria-label="Chargement de la page">
       <div className="h-40 bg-nuit/80" />
-      <div className="mx-4 -mt-14 h-44 rounded-[22px] bg-white" />
+      <div className="mx-4 -mt-14 h-44 rounded-3xl bg-carte" />
       <div className="mx-4 mt-4 grid grid-cols-4 gap-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[68px] rounded-2xl bg-white" />
+          <div key={i} className="h-[68px] rounded-2xl bg-carte" />
         ))}
       </div>
     </div>
@@ -250,11 +250,11 @@ export function ProjectCard({ slug, project }: { slug: string; project: PublicPr
   const cover = mediaUrl(project.cover)
   const meta = [project.location, project.completed_on?.slice(0, 4)].filter(Boolean).join(' · ')
   return (
-    <Link href={`/${slug}/realisations/${project.id}`} className="block overflow-hidden rounded-2xl bg-white">
+    <Link href={`/${slug}/realisations/${project.id}`} className="block overflow-hidden rounded-2xl bg-carte">
       <div className="relative aspect-[4/3] bg-brume">
         {cover && <Image src={cover} alt="" fill sizes="(min-width: 640px) 240px, 50vw" className="object-cover" />}
         {project.category && (
-          <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold">{project.category}</span>
+          <span className="absolute bottom-2 left-2 rounded-full bg-carte px-2 py-0.5 text-[11px] font-semibold">{project.category}</span>
         )}
       </div>
       <div className="px-3 pb-3 pt-2.5">

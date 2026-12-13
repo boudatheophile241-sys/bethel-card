@@ -15,6 +15,11 @@ insert into public.organization_members (organization_id, user_id, role) values
   ('0a000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', 'owner'),
   ('0b000000-0000-0000-0000-00000000000b', 'b0000000-0000-0000-0000-000000000001', 'owner');
 
+-- Offres actives : l'espace de stockage est contrôlé à l'envoi (étape 4c).
+insert into public.subscriptions (organization_id, plan_code, billing_period, status, current_period_start, current_period_end) values
+  ('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 'active', now() - interval '1 day', now() + interval '29 days'),
+  ('0b000000-0000-0000-0000-00000000000b', 'business', 'monthly', 'active', now() - interval '1 day', now() + interval '29 days');
+
 -- Contenu de B, créé hors RLS.
 insert into public.media (id, organization_id, path, mime_type, size_bytes) values
   ('0b000000-0000-0000-0000-0000000000e1', '0b000000-0000-0000-0000-00000000000b',

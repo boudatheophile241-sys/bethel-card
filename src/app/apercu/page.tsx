@@ -5,7 +5,7 @@ import { requireOrgRole } from '@/lib/auth/guards'
 import { getPublicPage } from '@/lib/public/page-data'
 import { resolveLayout } from '@/lib/studio/layout'
 import { ESSENTIAL_BLOCKS, SCHEMA_VERSION } from '@/lib/studio/schema'
-import { loadStudio } from '@/lib/studio/server'
+import { draftMedia, loadStudio } from '@/lib/studio/server'
 
 // Aperçu du brouillon du Studio, affiché dans un cadre de l'écran Studio.
 // Même rendu que la page publique ; contenu publié (services, réalisations…)
@@ -30,7 +30,8 @@ async function Preview() {
   )
   // Les blocs hors offre restent dans le document mais ne s'affichent pas.
   const blocks = state.rights.blocks === 'all' ? layout.blocks : layout.blocks.filter((b) => ESSENTIAL_BLOCKS.includes(b.type))
-  return <FullPage page={page} layout={{ ...layout, blocks }} />
+  const media = await draftMedia(membership.organizationId, blocks)
+  return <FullPage page={{ ...page, layout_media: media }} layout={{ ...layout, blocks }} />
 }
 
 export default function Page() {

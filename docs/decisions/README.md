@@ -19,7 +19,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0013](0013-contenu-images-quotas.md) | Contenu de la page : images, quotas et produits | Acceptée | 2026-12-12 |
 | [0014](0014-lecture-publique.md) | Lecture publique des pages d'entreprise | Acceptée | 2026-12-13 |
 | [0015](0015-supports-mise-en-oeuvre.md) | Supports : mise en œuvre (étapes 3a et 3b) | Acceptée | 2026-12-13 |
-| [0016](0016-studio-mise-en-oeuvre.md) | Studio : mise en œuvre (étapes 4a et 4b) | Acceptée | 2026-12-13 |
+| [0016](0016-studio-mise-en-oeuvre.md) | Studio : mise en œuvre (étapes 4a, 4b et 4c) | Acceptée | 2026-12-13 |
 
 ## Modèle
 

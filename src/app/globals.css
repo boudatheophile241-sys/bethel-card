@@ -10,7 +10,11 @@
   --color-encre: #0c1f18;
   --color-ardoise: #4a5a53;
   --color-neige: #f5f7f6;
+  /* Fond des cartes des pages publiques (thème « sombre » : voir studio/theme.ts). */
+  --color-carte: #ffffff;
   --color-bordure: #e3e9e6;
+  --color-champ: #c9d4cf;
+  --color-doux: #eef3f0;
   --color-whatsapp: #25d366;
   --color-whatsapp-texte: #0b2e18;
 

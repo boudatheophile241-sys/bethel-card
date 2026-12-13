@@ -26,8 +26,8 @@ select plan(7);
 
 select is(
   (select public::text || ' ' || array_to_string(allowed_mime_types, ',') from storage.buckets where id = 'public-media'),
-  'true image/webp',
-  'Bucket public-media : public, WebP uniquement (pas de SVG)'
+  'true image/webp,application/pdf',
+  'Bucket public-media : public, WebP et PDF uniquement (pas de SVG)'
 );
 
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');

@@ -78,7 +78,8 @@ export async function uploadImage(
     .single()
   if (error || !data) {
     await supabase.storage.from('public-media').remove([path])
-    return { error: 'L’image n’a pas pu être enregistrée. Réessayez.' }
+    // Espace de stockage de l'offre plein : message explicite.
+    return { error: error?.message.includes('quota_exceeded') ? databaseMessage(error) : 'L’image n’a pas pu être enregistrée. Réessayez.' }
   }
   return { id: data.id as string }
 }
@@ -89,6 +90,7 @@ const QUOTA_LABELS: Record<string, string> = {
   max_projects: 'réalisations publiées',
   max_profiles: 'fiches publiées',
   max_project_photos: 'photos par réalisation',
+  storage_mb: 'espace de stockage des fichiers',
 }
 
 /** Traduit une erreur de la base en message compréhensible. */

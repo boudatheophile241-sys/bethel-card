@@ -1,12 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
-import { Alert, Checkbox, Field, PrimaryButton, SecondaryButton, SelectField } from '@/components/ui'
+import { Alert, Checkbox, Field, PrimaryButton, SecondaryButton, SelectField, TextArea } from '@/components/ui'
 import { DEFAULT_PAGE_DOCUMENT } from '@/lib/studio/defaults'
-import { ACCENT_LABELS, BLOCK_LABELS, NETWORK_OPTIONS } from '@/lib/studio/labels'
-import { ACCENT_PRESETS, ESSENTIAL_BLOCKS, FIXED_BLOCKS, type AccentPreset, type Block, type BlockType, type PageDocument } from '@/lib/studio/schema'
-import type { StudioState } from '@/lib/studio/server'
-import { publishPage, restoreVersion, saveDraft, type StudioResult } from './actions'
+import { ACCENT_LABELS, BLOCK_LABELS, BUTTON_ACTION_OPTIONS, GALLERY_RATIO_OPTIONS, NETWORK_OPTIONS, THEME_OPTIONS } from '@/lib/studio/labels'
+import { ACCENT_PRESETS, ESSENTIAL_BLOCKS, FIXED_BLOCKS, MULTIPLE_BLOCKS, type AccentPreset, type Block, type BlockType, type PageDocument } from '@/lib/studio/schema'
+import type { StudioMedia, StudioState } from '@/lib/studio/server'
+import { fileSize } from '@/lib/content/format'
+import { TEMPLATES, applyTemplate, type TemplateKey } from '@/lib/studio/templates'
+import { parseVideo } from '@/lib/studio/video'
+import { publishPage, restoreVersion, saveDraft, uploadDocument, uploadGalleryImage, type StudioResult, type UploadResult } from './actions'
 
 // Studio v1 (étape 4b). Le brouillon s'enregistre tout seul une seconde après
 // la dernière modification ; la page en ligne ne change qu'au clic sur
@@ -16,7 +19,18 @@ type Tab = 'blocs' | 'theme' | 'historique' | 'apercu'
 type SaveState = 'idle' | 'pending' | 'saving' | 'error'
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Ouagadougou' })
-const ADDABLE: BlockType[] = (DEFAULT_PAGE_DOCUMENT.blocks.map((b) => b.type) as BlockType[]).filter((t) => !(FIXED_BLOCKS as readonly string[]).includes(t))
+// Bibliothèque : les blocs de la page par défaut, puis les blocs facultatifs.
+const ADDABLE: BlockType[] = [
+  ...(DEFAULT_PAGE_DOCUMENT.blocks.map((b) => b.type) as BlockType[]).filter((t) => !(FIXED_BLOCKS as readonly string[]).includes(t)),
+  'gallery',
+  'video',
+  'documents',
+  'text_button',
+  'booking',
+]
+
+type MediaMap = Record<string, StudioMedia>
+type AddMedia = (id: string, media: StudioMedia) => void
 
 function newBlock(type: BlockType): Block {
   const id = `${type}-${Date.now().toString(36)}`
@@ -33,13 +47,25 @@ function newBlock(type: BlockType): Block {
       return { ...base, type, settings: { accounts: [] } }
     case 'header':
       return { ...base, type, settings: { showOpenStatus: true } }
+    case 'gallery':
+      return { ...base, type, settings: { images: [], ratio: '4:3' } }
+    case 'documents':
+      return { ...base, type, settings: { files: [] } }
+    case 'video':
+      return { ...base, type, settings: { url: undefined } }
+    case 'text_button':
+      return { ...base, type, settings: { text: undefined, buttonLabel: undefined, buttonAction: 'whatsapp', buttonUrl: undefined } }
+    case 'booking':
+      return { ...base, type, settings: { buttonLabel: undefined, url: undefined } }
     default:
       return { ...base, type, settings: {} } as Block
   }
 }
 
-export function Studio({ initial, slug }: { initial: StudioState; slug: string }) {
+export function Studio({ initial, media: initialMedia, slug }: { initial: StudioState; media: MediaMap; slug: string }) {
   const [doc, setDoc] = useState<PageDocument>(initial.doc)
+  const [media, setMedia] = useState<MediaMap>(initialMedia)
+  const addMedia: AddMedia = useCallback((id, m) => setMedia((all) => ({ ...all, [id]: m })), [])
   const [revision, setRevision] = useState(initial.revision)
   const [save, setSave] = useState<SaveState>('idle')
   const [error, setError] = useState<{ message: string; conflict?: boolean } | null>(null)
@@ -192,12 +218,18 @@ export function Studio({ initial, slug }: { initial: StudioState; slug: string }
           {(tab === 'blocs' || tab === 'apercu') && (
             <BlockList
               doc={doc}
+              media={media}
+              addMedia={addMedia}
               rights={initial.rights}
               open={open}
               setOpen={setOpen}
               move={move}
               updateBlock={updateBlock}
               remove={(id) => change({ ...doc, blocks: doc.blocks.filter((b) => b.id !== id) })}
+              replace={(next) => {
+                change(next)
+                setOpen(null)
+              }}
               add={(type) => {
                 const block = newBlock(type)
                 change({ ...doc, blocks: [...doc.blocks, block] })
@@ -236,30 +268,37 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
 
 function BlockList({
   doc,
+  media,
+  addMedia,
   rights,
   open,
   setOpen,
   move,
   updateBlock,
   remove,
+  replace,
   add,
 }: {
   doc: PageDocument
+  media: MediaMap
+  addMedia: AddMedia
   rights: StudioState['rights']
   open: string | null
   setOpen: (id: string | null) => void
   move: (index: number, delta: -1 | 1) => void
   updateBlock: (id: string, patch: (b: Block) => Block) => void
   remove: (id: string) => void
+  replace: (doc: PageDocument) => void
   add: (type: BlockType) => void
 }) {
   const present = new Set(doc.blocks.map((b) => b.type))
-  const missing = ADDABLE.filter((t) => !present.has(t))
+  const missing = ADDABLE.filter((t) => !present.has(t) || MULTIPLE_BLOCKS.includes(t))
   const allowed = (t: BlockType) => rights.blocks === 'all' || ESSENTIAL_BLOCKS.includes(t)
   const fixedCount = FIXED_BLOCKS.length
 
   return (
     <div className="flex flex-col gap-4">
+      <Templates apply={(key) => replace(applyTemplate(doc, key, allowed, newBlock))} />
       <ol className="flex flex-col gap-2">
         {doc.blocks.map((block, index) => {
           const fixed = index < fixedCount
@@ -308,7 +347,7 @@ function BlockList({
               {open === block.id && (
                 <div className="flex flex-col gap-3 border-t border-bordure p-4">
                   <p className="text-[13px] text-ardoise">{label.hint}</p>
-                  <BlockSettings block={block} update={(patch) => updateBlock(block.id, patch)} />
+                  <BlockSettings block={block} media={media} addMedia={addMedia} update={(patch) => updateBlock(block.id, patch)} />
                   {!fixed && (
                     <button type="button" onClick={() => remove(block.id)} className="min-h-11 self-start text-sm font-semibold text-erreur">
                       Retirer ce bloc de la page
@@ -348,7 +387,52 @@ function BlockList({
   )
 }
 
-function BlockSettings({ block, update }: { block: Block; update: (patch: (b: Block) => Block) => void }) {
+function Templates({ apply }: { apply: (key: TemplateKey) => void }) {
+  const [chosen, setChosen] = useState<TemplateKey | null>(null)
+  return (
+    <details className="rounded-2xl border border-bordure bg-white">
+      <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold">Partir d’un modèle</summary>
+      <div className="flex flex-col gap-2 border-t border-bordure p-3">
+        {(Object.keys(TEMPLATES) as TemplateKey[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setChosen(key)}
+            aria-pressed={chosen === key}
+            className="flex min-h-11 flex-col items-start rounded-xl border border-bordure px-3 py-2 text-left aria-pressed:border-vert aria-pressed:bg-brume"
+          >
+            <span className="text-sm font-semibold">{TEMPLATES[key].name}</span>
+            <span className="text-[13px] text-ardoise">{TEMPLATES[key].hint}</span>
+          </button>
+        ))}
+        {chosen && (
+          <div className="flex flex-col gap-2 rounded-xl bg-neige p-3">
+            <p className="text-[13px] text-encre">
+              L’ordre des blocs sera remplacé par celui du modèle «&nbsp;{TEMPLATES[chosen].name}&nbsp;». Les blocs absents du modèle sont retirés de la page ; vos
+              services, réalisations et photos restent enregistrés. Rien ne change en ligne avant «&nbsp;Publier&nbsp;».
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <SecondaryButton
+                type="button"
+                onClick={() => {
+                  apply(chosen)
+                  setChosen(null)
+                }}
+              >
+                Appliquer ce modèle
+              </SecondaryButton>
+              <button type="button" onClick={() => setChosen(null)} className="min-h-11 px-3 text-sm font-semibold text-ardoise">
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </details>
+  )
+}
+
+function BlockSettings({ block, media, addMedia, update }: { block: Block; media: MediaMap; addMedia: AddMedia; update: (patch: (b: Block) => Block) => void }) {
   const label = BLOCK_LABELS[block.type]
   const set = <K extends string>(key: K, value: unknown) => update((b) => ({ ...b, settings: { ...b.settings, [key]: value } }) as Block)
   const titled = block.type !== 'header' && block.type !== 'actions'
@@ -358,7 +442,7 @@ function BlockSettings({ block, update }: { block: Block; update: (patch: (b: Bl
       {titled && (
         <>
           <Field
-            label="Titre du bloc"
+            label={block.type === 'text_button' ? 'Titre du bloc (facultatif)' : 'Titre du bloc'}
             name={`${block.id}-titre`}
             value={block.title ?? ''}
             placeholder={label.title}
@@ -391,6 +475,254 @@ function BlockSettings({ block, update }: { block: Block; update: (patch: (b: Bl
         <Checkbox label="Regrouper par département" checked={block.settings.groupByDepartment} onChange={(e) => set('groupByDepartment', e.target.checked)} />
       )}
       {block.type === 'social' && <SocialAccounts block={block} set={set} />}
+      {block.type === 'gallery' && <GallerySettings block={block} media={media} addMedia={addMedia} set={set} />}
+      {block.type === 'documents' && <DocumentsSettings block={block} media={media} addMedia={addMedia} set={set} />}
+      {block.type === 'video' && <VideoSettings block={block} set={set} />}
+      {block.type === 'text_button' && <TextButtonSettings block={block} set={set} />}
+      {block.type === 'booking' && (
+        <>
+          <Field
+            label="Lien de réservation"
+            name={`${block.id}-lien`}
+            type="url"
+            inputMode="url"
+            placeholder="https://calendly.com/…"
+            hint="Votre outil de réservation (Calendly, Google Agenda, Zcal…). Il s’ouvre dans un nouvel onglet."
+            value={block.settings.url ?? ''}
+            maxLength={500}
+            onChange={(e) => set('url', e.target.value.trim() || undefined)}
+          />
+          <Field
+            label="Texte du bouton"
+            name={`${block.id}-bouton`}
+            placeholder="Réserver un créneau"
+            value={block.settings.buttonLabel ?? ''}
+            maxLength={40}
+            onChange={(e) => set('buttonLabel', e.target.value || undefined)}
+          />
+        </>
+      )}
+    </>
+  )
+}
+
+type SetSetting = (key: string, value: unknown) => void
+
+/** Envoi d'un fichier : une action serveur par fichier, erreurs affichées sur place. */
+function useUpload(action: (data: FormData) => Promise<UploadResult>, addMedia: AddMedia, onDone: (ids: string[]) => void) {
+  const [pending, start] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+  const send = (files: FileList | null, max: number) => {
+    const list = Array.from(files ?? []).slice(0, max)
+    if (list.length === 0) return
+    setError(null)
+    start(async () => {
+      // Les fichiers envoyés sont ajoutés au bloc en une fois, à la fin (même
+      // si l'un d'eux est refusé en route).
+      const ids: string[] = []
+      for (const file of list) {
+        const data = new FormData()
+        data.set('fichier', file)
+        const result = await action(data)
+        if (!result.ok) {
+          setError(result.error)
+          break
+        }
+        addMedia(result.id, result.media)
+        ids.push(result.id)
+      }
+      if (ids.length > 0) onDone(ids)
+    })
+  }
+  return { pending, error, send }
+}
+
+function FileButton({ label, accept, multiple, pending, onFiles }: { label: string; accept: string; multiple?: boolean; pending: boolean; onFiles: (files: FileList | null) => void }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-encre px-4 text-sm font-semibold has-[:disabled]:cursor-wait has-[:disabled]:opacity-60">
+      {pending ? 'Envoi en cours…' : label}
+      <input
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={pending}
+        className="sr-only"
+        onChange={(e) => {
+          onFiles(e.target.files)
+          e.target.value = ''
+        }}
+      />
+    </label>
+  )
+}
+
+function GallerySettings({ block, media, addMedia, set }: { block: Extract<Block, { type: 'gallery' }>; media: MediaMap; addMedia: AddMedia; set: SetSetting }) {
+  const images = block.settings.images
+  const upload = useUpload(uploadGalleryImage, addMedia, (ids) => set('images', [...images, ...ids.map((mediaId) => ({ mediaId, caption: undefined }))]))
+  const replace = (index: number, patch: Partial<(typeof images)[number]>) => set('images', images.map((img, i) => (i === index ? { ...img, ...patch } : img)))
+  const move = (index: number, delta: -1 | 1) => {
+    const next = [...images]
+    const [moved] = next.splice(index, 1)
+    next.splice(index + delta, 0, moved!)
+    set('images', next)
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <SelectField label="Format des images" name={`${block.id}-format`} value={block.settings.ratio} onChange={(e) => set('ratio', e.target.value)}>
+        {GALLERY_RATIO_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </SelectField>
+      {images.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {images.map((img, index) => {
+            const m = media[img.mediaId]
+            return (
+              <li key={`${img.mediaId}-${index}`} className="flex flex-col gap-2 rounded-xl bg-neige p-3">
+                <div className="flex items-center gap-3">
+                  {m ? (
+                    // Vignette dans l'espace client : l'image est déjà réduite à l'envoi.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.url} alt="" className="h-16 w-20 shrink-0 rounded-lg object-cover" />
+                  ) : (
+                    <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-bordure text-xs text-ardoise">Indisponible</span>
+                  )}
+                  <span className="grow text-sm text-ardoise">Image {index + 1}</span>
+                  <IconButton label={`Monter l’image ${index + 1}`} onClick={() => move(index, -1)} disabled={index === 0}>
+                    <path d="M12 19V5M5 12l7-7 7 7" />
+                  </IconButton>
+                  <IconButton label={`Descendre l’image ${index + 1}`} onClick={() => move(index, 1)} disabled={index === images.length - 1}>
+                    <path d="M12 5v14M5 12l7 7 7-7" />
+                  </IconButton>
+                </div>
+                <Field
+                  label="Légende (facultatif)"
+                  name={`${block.id}-legende-${index}`}
+                  value={img.caption ?? ''}
+                  maxLength={120}
+                  onChange={(e) => replace(index, { caption: e.target.value || undefined })}
+                />
+                <button type="button" onClick={() => set('images', images.filter((_, i) => i !== index))} className="min-h-11 self-start text-sm font-semibold text-erreur">
+                  Retirer cette image
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {upload.error && <Alert>{upload.error}</Alert>}
+      {images.length < 24 && (
+        <FileButton label="Ajouter des photos" accept="image/jpeg,image/png,image/webp" multiple pending={upload.pending} onFiles={(files) => upload.send(files, 24 - images.length)} />
+      )}
+      <p className="text-[13px] text-ardoise">Photos JPEG, PNG ou WebP, 10 Mo au plus. Elles sont réduites automatiquement pour charger vite.</p>
+    </div>
+  )
+}
+
+function DocumentsSettings({ block, media, addMedia, set }: { block: Extract<Block, { type: 'documents' }>; media: MediaMap; addMedia: AddMedia; set: SetSetting }) {
+  const files = block.settings.files
+  const upload = useUpload(uploadDocument, addMedia, (ids) => set('files', [...files, ...ids.map((mediaId) => ({ mediaId, label: undefined }))]))
+  const replace = (index: number, patch: Partial<(typeof files)[number]>) => set('files', files.map((f, i) => (i === index ? { ...f, ...patch } : f)))
+
+  return (
+    <div className="flex flex-col gap-3">
+      {files.map((file, index) => {
+        const m = media[file.mediaId]
+        return (
+          <div key={`${file.mediaId}-${index}`} className="flex flex-col gap-2 rounded-xl bg-neige p-3">
+            <p className="text-sm text-ardoise">
+              Document {index + 1}
+              {m ? ` · PDF, ${fileSize(m.size)}` : ' · indisponible'}
+            </p>
+            <Field
+              label="Libellé du lien"
+              name={`${block.id}-libelle-${index}`}
+              placeholder="Télécharger notre brochure"
+              value={file.label ?? ''}
+              maxLength={80}
+              onChange={(e) => replace(index, { label: e.target.value || undefined })}
+            />
+            <button type="button" onClick={() => set('files', files.filter((_, i) => i !== index))} className="min-h-11 self-start text-sm font-semibold text-erreur">
+              Retirer ce document
+            </button>
+          </div>
+        )
+      })}
+      {upload.error && <Alert>{upload.error}</Alert>}
+      {files.length < 5 && <FileButton label="Ajouter un PDF" accept="application/pdf" pending={upload.pending} onFiles={(list) => upload.send(list, 5 - files.length)} />}
+    </div>
+  )
+}
+
+function VideoSettings({ block, set }: { block: Extract<Block, { type: 'video' }>; set: SetSetting }) {
+  const [value, setValue] = useState(block.settings.url ?? '')
+  const video = parseVideo(value || undefined)
+  const invalid = value !== '' && !video
+  return (
+    <>
+      <Field
+        label="Lien de la vidéo"
+        name={`${block.id}-lien`}
+        type="url"
+        inputMode="url"
+        placeholder="https://www.youtube.com/watch?v=…"
+        value={value}
+        maxLength={500}
+        error={invalid ? 'Collez l’adresse d’une vidéo YouTube ou Facebook (https).' : undefined}
+        hint={video?.provider === 'facebook' ? 'Vidéo Facebook : un bouton l’ouvrira chez Facebook (pas de lecteur intégré, pour ne pas suivre vos visiteurs).' : undefined}
+        onChange={(e) => {
+          const next = e.target.value.trim()
+          setValue(next)
+          // Seul un lien reconnu est enregistré ; un lien en cours de saisie ne bloque pas l'enregistrement.
+          if (next === '' || parseVideo(next)) set('url', next || undefined)
+        }}
+      />
+    </>
+  )
+}
+
+function TextButtonSettings({ block, set }: { block: Extract<Block, { type: 'text_button' }>; set: SetSetting }) {
+  const { text, buttonLabel, buttonAction, buttonUrl } = block.settings
+  return (
+    <>
+      <TextArea
+        label="Texte"
+        name={`${block.id}-texte`}
+        rows={5}
+        maxLength={600}
+        value={text ?? ''}
+        hint="Texte simple, 600 caractères au plus. Les retours à la ligne sont conservés."
+        onChange={(e) => set('text', e.target.value || undefined)}
+      />
+      <SelectField label="Action du bouton" name={`${block.id}-action`} value={buttonAction} onChange={(e) => set('buttonAction', e.target.value)}>
+        {BUTTON_ACTION_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </SelectField>
+      {buttonAction === 'link' && (
+        <Field
+          label="Adresse du lien"
+          name={`${block.id}-lien`}
+          type="url"
+          inputMode="url"
+          placeholder="https://…"
+          value={buttonUrl ?? ''}
+          maxLength={500}
+          onChange={(e) => set('buttonUrl', e.target.value.trim() || undefined)}
+        />
+      )}
+      <Field
+        label="Texte du bouton (facultatif)"
+        name={`${block.id}-bouton`}
+        value={buttonLabel ?? ''}
+        maxLength={40}
+        onChange={(e) => set('buttonLabel', e.target.value || undefined)}
+      />
     </>
   )
 }
@@ -476,10 +808,32 @@ function ThemePanel({ doc, rights, change }: { doc: PageDocument; rights: Studio
         disabled={!rights.removeBranding}
         onChange={(e) => setTheme({ branding: e.target.checked })}
       />
-      <p className="text-[13px] text-ardoise">Fonds, polices, arrondis et densité arrivent dans une prochaine version du Studio.</p>
+      {(Object.keys(THEME_OPTIONS) as ThemeOptionKey[]).map((key) => (
+        <fieldset key={key} className="flex flex-col gap-2" disabled={!advanced}>
+          <legend className="mb-1 text-sm font-semibold">{THEME_OPTIONS[key].label}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {THEME_OPTIONS[key].options.map((o) => (
+              <label
+                key={o.value}
+                className="flex min-h-11 cursor-pointer flex-col justify-center rounded-xl border border-bordure px-3 py-2 has-[:checked]:border-vert has-[:checked]:bg-brume has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
+              >
+                <input type="radio" name={key} value={o.value} checked={doc.theme[key] === o.value} onChange={() => setTheme({ [key]: o.value })} className="sr-only" />
+                <span className="text-sm font-semibold">{o.label}</span>
+                {o.hint && <span className="text-xs text-ardoise">{o.hint}</span>}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      {!advanced && <p className="text-[13px] text-ardoise">Fond, police, coins et espacement : à partir de l’offre Business.</p>}
+      {doc.theme.surface === 'sombre' && doc.theme.accent === 'nuit' && (
+        <p className="text-[13px] text-ardoise">Sur fond sombre, la couleur Nuit ne se verrait pas : la page utilise le vert Bethel.</p>
+      )}
     </div>
   )
 }
+
+type ThemeOptionKey = keyof typeof THEME_OPTIONS
 
 // ------------------------------------------------------------ historique
 function History({

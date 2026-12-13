@@ -99,7 +99,11 @@ export type PublicPage =
       studio_blocks: 'all' | 'essentials' | 'none' | null
       theme_level?: 'none' | 'basic' | 'advanced' | 'brand' | null
       remove_branding?: boolean
+      /** Médias cités par les blocs Galerie et Documents de la mise en page. */
+      layout_media?: Record<string, LayoutMedia>
     }
+
+export type LayoutMedia = { path: string; mime: string; size: number; width: number | null; height: number | null; alt: string | null }
 
 export type PublicProject = {
   id: string

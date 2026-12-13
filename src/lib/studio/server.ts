@@ -1,6 +1,7 @@
 import 'server-only'
 import type { Membership } from '@/lib/auth/guards'
 import { getEntitlements } from '@/lib/content/server'
+import { mediaUrl, type LayoutMedia } from '@/lib/public/page-data'
 import { createClient } from '@/lib/supabase/server'
 import { DEFAULT_PAGE_DOCUMENT } from './defaults'
 import type { StudioRights } from './rights'
@@ -72,4 +73,33 @@ export async function loadStudio(membership: Membership): Promise<StudioState> {
     versions: (versions ?? []).map((v) => ({ id: v.id as string, version: v.version_number as number, at: v.published_at as string })),
     rights,
   }
+}
+
+/** Média d'un bloc Galerie ou Documents, avec son adresse publique. */
+export type StudioMedia = LayoutMedia & { url: string }
+
+export function studioMedia(row: { id: string; path: string; mime_type: string; size_bytes: number; width: number | null; height: number | null; alt: string | null }): [string, StudioMedia] {
+  return [
+    row.id,
+    { path: row.path, mime: row.mime_type, size: row.size_bytes, width: row.width, height: row.height, alt: row.alt, url: mediaUrl(row.path)! },
+  ]
+}
+
+/**
+ * Médias cités par les blocs Galerie et Documents d'un brouillon : seulement
+ * ceux de l'organisation, non supprimés (lecture sous RLS, comme membre).
+ */
+export async function draftMedia(organizationId: string, blocks: PageDocument['blocks']): Promise<Record<string, StudioMedia>> {
+  const ids = blocks.flatMap((b) =>
+    b.type === 'gallery' ? b.settings.images.map((i) => i.mediaId) : b.type === 'documents' ? b.settings.files.map((f) => f.mediaId) : [],
+  )
+  if (ids.length === 0) return {}
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('media')
+    .select('id, path, mime_type, size_bytes, width, height, alt')
+    .eq('organization_id', organizationId)
+    .is('deleted_at', null)
+    .in('id', [...new Set(ids)])
+  return Object.fromEntries((data ?? []).map(studioMedia))
 }

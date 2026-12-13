@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { isIconName } from '@/components/icons'
-import { OpenNow, ShareButton } from '@/components/public/client'
+import { OpenNow, ShareButton, VideoFacade } from '@/components/public/client'
 import {
   ACTION_PATHS,
   CoverArt,
@@ -18,11 +18,12 @@ import {
   VerifiedBadge,
   WhatsAppButton,
 } from '@/components/public/parts'
-import { productPrice } from '@/lib/content/format'
+import { downloadName, fileSize, productPrice } from '@/lib/content/format'
 import { hoursLines } from '@/lib/public/hours'
 import { displayHost, formatPhone, mailtoLink, quoteMessage, safeHttps, telLink, whatsappLink } from '@/lib/public/links'
 import { mediaUrl, siteUrl, type PublicMember, type PublicPage } from '@/lib/public/page-data'
 import type { Block } from '@/lib/studio/schema'
+import { parseVideo, youtubeEmbed } from '@/lib/studio/video'
 
 // Un composant par bloc du Studio (studio-v1 § 3). La page publique et
 // l'aperçu du Studio (étape 4b) utilisent les mêmes composants.
@@ -47,7 +48,7 @@ export function HeaderBlock({ block, page }: Props<'header'>) {
         </div>
       </div>
       <div className="lg:mx-auto lg:max-w-6xl lg:px-2">
-        <div className="relative mx-4 -mt-14 flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_rgba(10,31,23,0.10)] lg:-mt-24 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:rounded-[26px] lg:p-7">
+        <div className="relative mx-4 -mt-14 flex flex-col gap-3 rounded-3xl bg-carte p-5 shadow-[0_10px_30px_rgba(10,31,23,0.10)] lg:-mt-24 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:rounded-3xl lg:p-7">
           <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:gap-6">
             <div className="flex items-end justify-between gap-3">
               <div className="-mt-12 lg:-mt-16">
@@ -170,14 +171,14 @@ export function AboutBlock({ block, page }: Props<'about'>) {
       {figures.length > 0 && (
         <dl className="mb-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {figures.map((f) => (
-            <div key={f.label} className="flex flex-col-reverse rounded-2xl bg-white p-4">
+            <div key={f.label} className="flex flex-col-reverse rounded-2xl bg-carte p-4">
               <dt className="text-[13px] leading-snug text-ardoise">{f.label}</dt>
               <dd className="font-titre text-2xl font-semibold text-vert-profond">{f.value}</dd>
             </div>
           ))}
         </dl>
       )}
-      {org.about && <p className="whitespace-pre-line rounded-2xl bg-white p-4 text-[15px] leading-relaxed text-encre">{org.about}</p>}
+      {org.about && <p className="whitespace-pre-line rounded-2xl bg-carte p-4 text-[15px] leading-relaxed text-encre">{org.about}</p>}
     </Section>
   )
 }
@@ -190,7 +191,7 @@ export function ServicesBlock({ block, page }: Props<'services'>) {
     <Section id={block.id} title={block.title ?? 'Nos services'} intro={block.intro}>
       <ul className="grid gap-2.5 sm:grid-cols-2">
         {services.map((s) => (
-          <li key={s.id} className="flex gap-3.5 rounded-[18px] bg-white p-4">
+          <li key={s.id} className="flex gap-3.5 rounded-2xl bg-carte p-4">
             <ServiceIcon name={s.icon && isIconName(s.icon) ? s.icon : 'wrench'} />
             <div className="flex min-w-0 grow flex-col gap-1.5">
               <h3 className="break-words text-base font-semibold">{s.title}</h3>
@@ -220,9 +221,9 @@ export function ProductsBlock({ block, page }: Props<'products'>) {
           const image = mediaUrl(p.image)
           const price = block.settings.showPrice ? productPrice(p.price, p.price_label) : null
           return (
-            <li key={p.id} className="overflow-hidden rounded-[18px] bg-white">
+            <li key={p.id} className="overflow-hidden rounded-2xl bg-carte">
               {image && (
-                <div className="relative aspect-square bg-white">
+                <div className="relative aspect-square bg-carte">
                   <Image src={image} alt={p.name} fill sizes="(min-width: 1024px) 250px, (min-width: 640px) 360px, 100vw" className="object-contain" />
                 </div>
               )}
@@ -259,7 +260,7 @@ export function ProjectsBlock({ block, page }: Props<'projects'>) {
       title={block.title ?? 'Nos réalisations'}
       intro={block.intro}
       action={
-        <Link href={`/${org.slug}/realisations`} className="flex min-h-11 items-center text-sm font-semibold text-vert">
+        <Link href={`/${org.slug}/realisations`} className="flex min-h-11 items-center text-sm font-semibold text-vert-profond">
           Tout voir
         </Link>
       }
@@ -314,12 +315,12 @@ export function TeamBlock({ block, page }: Props<'team'>) {
                 return (
                   <li key={m.slug}>
                     {m.has_own_page ? (
-                      <Link href={`/${org.slug}/${m.slug}`} className="flex min-h-[62px] items-center gap-3 rounded-2xl bg-white px-3 py-2.5">
+                      <Link href={`/${org.slug}/${m.slug}`} className="flex min-h-[62px] items-center gap-3 rounded-2xl bg-carte px-3 py-2.5">
                         {body}
                         <Stroke path={ACTION_PATHS.next} className="h-[18px] w-[18px] text-ardoise" width={2} />
                       </Link>
                     ) : (
-                      <div className="flex min-h-[62px] items-center gap-3 rounded-2xl bg-white px-3 py-2.5">{body}</div>
+                      <div className="flex min-h-[62px] items-center gap-3 rounded-2xl bg-carte px-3 py-2.5">{body}</div>
                     )}
                   </li>
                 )
@@ -340,8 +341,8 @@ export function QuoteBlock({ block, page }: Props<'quote'>) {
   if (!org.whatsapp) return null
   const quote = whatsappLink(org.whatsapp, quoteMessage(org.name))
   return (
-    <section aria-labelledby={`${block.id}-titre`} className="hidden px-4 pt-8 lg:block">
-      <div className="flex flex-col gap-3.5 rounded-[22px] border border-bordure bg-white p-6">
+    <section aria-labelledby={`${block.id}-titre`} className="hidden px-4 pt-[var(--section-gap,2rem)] lg:block">
+      <div className="flex flex-col gap-3.5 rounded-3xl border border-bordure bg-carte p-6">
         <h2 id={`${block.id}-titre`} className="font-titre text-xl font-semibold">
           {block.title ?? 'Demander un devis'}
         </h2>
@@ -375,14 +376,14 @@ export function PracticalInfoBlock({ block, page, id, className }: Props<'practi
   const lines = hoursLines(org.opening_hours)
   return (
     <Section id={id ?? block.id} title={block.title ?? 'Infos pratiques'} intro={block.intro} className={className}>
-      <dl className="flex flex-col gap-3.5 rounded-[18px] bg-white p-4 text-sm">
+      <dl className="flex flex-col gap-3.5 rounded-2xl bg-carte p-4 text-sm">
         {(org.address || org.city) && (
           <div>
             <dt className="font-semibold">Adresse</dt>
             <dd className="text-ardoise">{[org.address, org.city].filter(Boolean).join(', ')}</dd>
             {directions && (
               <dd>
-                <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-vert">
+                <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-vert-profond">
                   <Stroke path={ACTION_PATHS.map} className="h-[18px] w-[18px]" /> Voir l&apos;itinéraire
                 </a>
               </dd>
@@ -460,12 +461,151 @@ export function SocialBlock({ block }: Props<'social'>) {
       <ul className="flex flex-wrap gap-2">
         {accounts.map((a) => (
           <li key={`${a.network}-${a.href}`}>
-            <a href={a.href!} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-encre">
+            <a href={a.href!} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center rounded-xl bg-carte px-4 text-sm font-semibold text-encre">
               {NETWORK_LABELS[a.network]}
             </a>
           </li>
         ))}
       </ul>
+    </Section>
+  )
+}
+
+// ---------------------------------------------------------------- galerie
+const RATIO_CLASS = { square: 'aspect-square', '4:3': 'aspect-[4/3]', '16:9': 'aspect-video' } as const
+
+export function GalleryBlock({ block, page }: Props<'gallery'>) {
+  const media = page.layout_media ?? {}
+  const images = block.settings.images.flatMap((img) => {
+    const m = media[img.mediaId]
+    return m && m.mime === 'image/webp' ? [{ ...img, src: mediaUrl(m.path)!, alt: img.caption ?? m.alt ?? '' }] : []
+  })
+  if (images.length === 0) return null
+  return (
+    <Section id={block.id} title={block.title ?? 'En images'} intro={block.intro}>
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {images.map((img, i) => (
+          <li key={`${img.mediaId}-${i}`}>
+            <figure className="overflow-hidden rounded-2xl bg-carte">
+              <div className={`relative ${RATIO_CLASS[block.settings.ratio]}`}>
+                <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 240px, 50vw" className="object-cover" />
+              </div>
+              {img.caption && <figcaption className="px-3 py-2 text-[13px] leading-snug text-ardoise">{img.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+// ------------------------------------------------------------------ vidéo
+export function VideoBlock({ block }: Props<'video'>) {
+  const video = parseVideo(block.settings.url)
+  if (!video) return null
+  const title = block.title ?? 'En vidéo'
+  return (
+    <Section id={block.id} title={title} intro={block.intro}>
+      {video.provider === 'youtube' ? (
+        <VideoFacade embed={youtubeEmbed(video.id)} title={title} />
+      ) : (
+        // Facebook n'a pas de lecteur sans traceur : la vidéo s'ouvre chez Facebook.
+        <OutlineLink href={video.url} target="_blank" rel="noopener noreferrer">
+          Voir la vidéo sur Facebook
+        </OutlineLink>
+      )}
+    </Section>
+  )
+}
+
+// -------------------------------------------------------------- documents
+export function DocumentsBlock({ block, page }: Props<'documents'>) {
+  const media = page.layout_media ?? {}
+  const files = block.settings.files.flatMap((file) => {
+    const m = media[file.mediaId]
+    // « ?download=nom.pdf » : le stockage envoie le fichier en téléchargement.
+    return m && m.mime === 'application/pdf' ? [{ ...file, href: `${mediaUrl(m.path)}?download=${downloadName(file.label, page.org.name)}`, size: m.size }] : []
+  })
+  if (files.length === 0) return null
+  return (
+    <Section id={block.id} title={block.title ?? 'Documents'} intro={block.intro}>
+      <ul className="flex flex-col gap-2">
+        {files.map((file) => (
+          <li key={file.mediaId}>
+            <a href={file.href} className="flex min-h-14 items-center gap-3 rounded-2xl bg-carte px-4 py-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brume text-vert-profond" aria-hidden>
+                <Stroke path="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9 14l3 3 3-3" />
+              </span>
+              <span className="min-w-0 grow">
+                <span className="block font-semibold text-encre">{file.label ?? 'Télécharger le document'}</span>
+                <span className="block text-[13px] text-ardoise">PDF, {fileSize(file.size)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+// -------------------------------------------------------- texte et bouton
+export function TextButtonBlock({ block, page }: Props<'text_button'>) {
+  const { org } = page
+  const { text, buttonLabel, buttonAction, buttonUrl } = block.settings
+  const href =
+    buttonAction === 'quote'
+      ? org.whatsapp && whatsappLink(org.whatsapp, quoteMessage(org.name))
+      : buttonAction === 'whatsapp'
+        ? org.whatsapp && whatsappLink(org.whatsapp, 'Bonjour, ')
+        : buttonAction === 'call'
+          ? org.phone && telLink(org.phone)
+          : safeHttps(buttonUrl ?? null)
+  const label =
+    buttonLabel ?? { quote: 'Demander un devis', whatsapp: 'Écrire sur WhatsApp', call: 'Appeler', link: 'En savoir plus' }[buttonAction]
+  if (!text && !href) return null
+  const body = (
+    <>
+      {text && <p className="whitespace-pre-line text-[15px] leading-relaxed text-encre">{text}</p>}
+      {href &&
+        (buttonAction === 'quote' || buttonAction === 'whatsapp' ? (
+          <WhatsAppButton href={href}>{label}</WhatsAppButton>
+        ) : (
+          <OutlineLink href={href} {...(buttonAction === 'link' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            {buttonAction === 'call' && <Stroke path={ACTION_PATHS.call} />}
+            {label}
+          </OutlineLink>
+        ))}
+    </>
+  )
+  // Sans titre, le bloc est un simple encadré (pas de titre vide pour les lecteurs d'écran).
+  if (!block.title) {
+    return (
+      <div id={block.id} className="scroll-mt-4 px-4 pt-[var(--section-gap,2rem)]">
+        <div className="flex flex-col gap-3.5 rounded-2xl bg-carte p-4">
+          {block.intro && <p className="text-[15px] leading-relaxed text-ardoise">{block.intro}</p>}
+          {body}
+        </div>
+      </div>
+    )
+  }
+  return (
+    <Section id={block.id} title={block.title} intro={block.intro}>
+      <div className="flex flex-col gap-3.5 rounded-2xl bg-carte p-4">{body}</div>
+    </Section>
+  )
+}
+
+// ------------------------------------------------------------- rendez-vous
+export function BookingBlock({ block }: Props<'booking'>) {
+  const href = safeHttps(block.settings.url ?? null)
+  if (!href) return null
+  return (
+    <Section id={block.id} title={block.title ?? 'Prenez rendez-vous'} intro={block.intro}>
+      <OutlineLink href={href} target="_blank" rel="noopener noreferrer">
+        <Stroke path="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 14l2 2 4-4" />
+        {block.settings.buttonLabel ?? 'Réserver un créneau'}
+      </OutlineLink>
+      <p className="mt-2 text-[13px] text-ardoise">La réservation s’ouvre sur {displayHost(href)}.</p>
     </Section>
   )
 }
@@ -488,6 +628,16 @@ export function BodyBlock({ block, page }: { block: Block; page: FullData }) {
       return <TeamBlock block={block} page={page} />
     case 'social':
       return <SocialBlock block={block} page={page} />
+    case 'gallery':
+      return <GalleryBlock block={block} page={page} />
+    case 'video':
+      return <VideoBlock block={block} page={page} />
+    case 'documents':
+      return <DocumentsBlock block={block} page={page} />
+    case 'text_button':
+      return <TextButtonBlock block={block} page={page} />
+    case 'booking':
+      return <BookingBlock block={block} page={page} />
     // Sur téléphone, les infos pratiques suivent l'ordre choisi ; sur
     // ordinateur, elles sont dans la colonne de contact (SideBlock).
     case 'practical_info':

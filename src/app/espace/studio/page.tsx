@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { Alert } from '@/components/ui'
 import { requireCurrentMembership } from '@/lib/auth/guards'
-import { loadStudio } from '@/lib/studio/server'
+import { draftMedia, loadStudio } from '@/lib/studio/server'
 import { Studio } from './studio'
 
 async function Content() {
@@ -10,7 +10,8 @@ async function Content() {
     return <Alert tone="info">Seuls le propriétaire et les administrateurs de l’entreprise modifient la page.</Alert>
   }
   const state = await loadStudio(membership)
-  return <Studio initial={state} slug={membership.organization.slug} />
+  const media = await draftMedia(membership.organizationId, state.doc.blocks)
+  return <Studio initial={state} media={media} slug={membership.organization.slug} />
 }
 
 export default function Page() {

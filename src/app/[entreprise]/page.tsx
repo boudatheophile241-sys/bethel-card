@@ -77,7 +77,7 @@ function MinimalPage({ org }: { org: PublicOrgBase }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pt-10">
       {org.is_demo && <DemoNotice />}
-      <div className="flex flex-col items-center gap-3 rounded-[22px] bg-white p-6 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-3xl bg-carte p-6 text-center">
         <OrgLogo src={logo} name={org.name} />
         <h1 className="font-titre text-2xl font-semibold">{org.name}</h1>
         {org.verified && <VerifiedBadge />}
@@ -85,7 +85,7 @@ function MinimalPage({ org }: { org: PublicOrgBase }) {
       <div className="mt-4 flex flex-col gap-2.5">
         {org.whatsapp && <WhatsAppButton href={whatsappLink(org.whatsapp)}>Écrire sur WhatsApp</WhatsAppButton>}
         {org.phone && (
-          <a href={telLink(org.phone)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white font-semibold">
+          <a href={telLink(org.phone)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-carte font-semibold">
             <Stroke path={ACTION_PATHS.call} /> Appeler · {formatPhone(org.phone)}
           </a>
         )}
