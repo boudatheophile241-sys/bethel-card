@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { BodyBlock, HeaderBlock, SideBlock, StickyBar, type FullData } from '@/components/public/blocks'
+import { FullPage, publishedLayout } from '@/components/public/full-page'
 import { DemoNotice, OrgLogo, OutlineLink, PublicFooter, Stroke, ACTION_PATHS, VerifiedBadge, WhatsAppButton } from '@/components/public/parts'
 import { formatPhone, telLink, whatsappLink } from '@/lib/public/links'
-import { SIDE_BLOCKS, resolveLayout } from '@/lib/studio/layout'
 import { getPublicPage, mediaUrl, normalizeSlug, siteUrl, type PublicOrgBase } from '@/lib/public/page-data'
 
 type Params = Promise<{ entreprise: string }>
@@ -58,7 +57,7 @@ async function CompanyContent({ params }: { params: Params }) {
   if (!page) notFound()
   if (page.state === 'suspended') return <Suspended name={page.org.name} />
   if (page.state === 'minimal') return <MinimalPage org={page.org} />
-  return <FullPage page={page} />
+  return <FullPage page={page} layout={publishedLayout(page)} />
 }
 
 // ------------------------------------------------------------------ états
@@ -96,41 +95,5 @@ function MinimalPage({ org }: { org: PublicOrgBase }) {
       </div>
       <PublicFooter />
     </main>
-  )
-}
-
-// ------------------------------------------------------------- page complète
-// La mise en page vient du Studio (version publiée) ou, à défaut, de la mise
-// en page par défaut, identique à la page de l'étape 2.
-function FullPage({ page }: { page: FullData }) {
-  const layout = resolveLayout(page.layout, page.studio_blocks === 'all' ? 'all' : 'essentials')
-  const header = layout.blocks.find((b) => b.type === 'header')
-  const body = layout.blocks.filter((b) => b.type !== 'header')
-  const side = body.filter((b) => SIDE_BLOCKS.includes(b.type))
-
-  return (
-    // Mobile : une colonne, dans l'ordre choisi (maquette « Page entreprise
-    // mobile »). Ordinateur, à partir de 1024 px : couverture pleine largeur,
-    // puis contenu et colonne de contact côte à côte.
-    <div className="mx-auto max-w-3xl pb-28 lg:max-w-none lg:pb-0">
-      {page.org.is_demo && <DemoNotice />}
-      {header?.type === 'header' && <HeaderBlock block={header} page={page} />}
-
-      <div className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-4 lg:px-2 lg:pb-8">
-        <div className="min-w-0">
-          {body.map((block) => (
-            <BodyBlock key={block.id} block={block} page={page} />
-          ))}
-        </div>
-        <aside className="min-w-0">
-          {side.map((block) => (
-            <SideBlock key={block.id} block={block} page={page} />
-          ))}
-        </aside>
-      </div>
-
-      <PublicFooter />
-      <StickyBar page={page} withQuote={body.some((b) => b.type === 'quote')} />
-    </div>
   )
 }

@@ -142,7 +142,7 @@ export function SoftLink({ className = '', ...props }: ComponentProps<'a'>) {
 
 export function VerifiedBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-brume px-2.5 py-1 text-xs font-semibold text-vert-profond">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDEFE5] px-2.5 py-1 text-xs font-semibold text-[#0E5C3D]">
       <Stroke path={ACTION_PATHS.check} className="h-3 w-3" width={3} />
       Entreprise vérifiée
     </span>
@@ -221,7 +221,8 @@ export function DemoNotice() {
   )
 }
 
-export function PublicFooter() {
+export function PublicFooter({ branding = true }: { branding?: boolean }) {
+  if (!branding) return <footer className="pb-6 pt-10" />
   return (
     <footer className="flex flex-col items-center gap-1 px-4 pb-6 pt-10 text-xs text-ardoise">
       <Link href="/" className="flex min-h-8 items-center underline-offset-2 hover:underline">

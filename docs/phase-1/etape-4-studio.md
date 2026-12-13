@@ -70,7 +70,7 @@ Le bloc « Demande de devis » garde son comportement actuel (WhatsApp prérempl
 | Partie | État |
 |---|---|
 | 4a | faite le 2026-12-13 : tables et tests (17 assertions), schéma et tests (13), page publique rendue par blocs, page AGM identique (mêmes sections, textes et liens) |
-| 4b | à faire |
+| 4b | faite le 2026-12-13 : écran Studio (ordre, masquage, ajout et retrait, réglages, couleur, mention, aperçu téléphone et ordinateur, enregistrement automatique, publication, historique) ; base : 21 assertions ; parcours complet essayé sur la page AGM, remise ensuite dans son état d'origine (version 2) |
 | 4c | à faire |
 
 ## Fichiers prévus

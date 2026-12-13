@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/espace', '/bienvenue', '/auth', '/verifier-email', '/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/*/contact.vcf', '/*/*/contact.vcf', '/c/', '/activer/', '/admin'],
+      disallow: ['/espace', '/bienvenue', '/auth', '/verifier-email', '/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/*/contact.vcf', '/*/*/contact.vcf', '/c/', '/activer/', '/admin', '/apercu'],
     },
   }
 }

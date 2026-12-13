@@ -111,6 +111,9 @@ export async function getEntitlements(supabase: Supabase, organizationId: string
   const map = new Map<string, unknown>()
   for (const row of (data ?? []) as { key: string; value: unknown }[]) map.set(row.key, row.value)
   return {
+    value(key: string): unknown {
+      return map.get(key)
+    },
     limit(key: string): number | null {
       const v = map.get(key)
       return typeof v === 'number' ? v : null

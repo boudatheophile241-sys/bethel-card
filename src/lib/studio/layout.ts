@@ -1,5 +1,6 @@
 import { DEFAULT_PAGE_DOCUMENT } from './defaults'
 import { ESSENTIAL_BLOCKS, blockSchema, themeSchema, type Block, type Theme } from './schema'
+import { themeForRights, type ThemeRights } from './theme'
 
 // Mise en page à afficher sur la page publique. La base renvoie la version
 // publiée, déjà sans blocs masqués ni blocs hors offre (published_layout).
@@ -10,7 +11,9 @@ export type RawLayout = { version: number; schema_version: number; theme: unknow
 
 export type ResolvedLayout = { theme: Theme; blocks: Block[]; version: number | null }
 
-export function resolveLayout(raw: RawLayout, studioBlocks: 'all' | 'essentials' = 'all'): ResolvedLayout {
+const ALL_RIGHTS: ThemeRights = { themeLevel: 'brand', removeBranding: true }
+
+export function resolveLayout(raw: RawLayout, studioBlocks: 'all' | 'essentials' = 'all', rights: ThemeRights = ALL_RIGHTS): ResolvedLayout {
   if (!raw) {
     const blocks = DEFAULT_PAGE_DOCUMENT.blocks.filter((b) => studioBlocks === 'all' || ESSENTIAL_BLOCKS.includes(b.type))
     return { theme: DEFAULT_PAGE_DOCUMENT.theme, blocks, version: null }
@@ -21,7 +24,7 @@ export function resolveLayout(raw: RawLayout, studioBlocks: 'all' | 'essentials'
     const parsed = blockSchema.safeParse(item)
     if (parsed.success && !parsed.data.hidden) blocks.push(parsed.data)
   }
-  return { theme: theme.success ? theme.data : DEFAULT_PAGE_DOCUMENT.theme, blocks, version: raw.version }
+  return { theme: themeForRights(theme.success ? theme.data : DEFAULT_PAGE_DOCUMENT.theme, rights), blocks, version: raw.version }
 }
 
 /**

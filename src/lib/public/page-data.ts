@@ -97,6 +97,8 @@ export type PublicPage =
       layout: RawLayout
       /** Blocs permis par l'offre, pour la mise en page par défaut. */
       studio_blocks: 'all' | 'essentials' | 'none' | null
+      theme_level?: 'none' | 'basic' | 'advanced' | 'brand' | null
+      remove_branding?: boolean
     }
 
 export type PublicProject = {

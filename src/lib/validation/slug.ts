@@ -14,7 +14,7 @@ export const RESERVED_SLUGS = new Set([
   'confidentialite', 'cgu', 'cgv', 'blog', 'presse', 'carrieres', 'bethel', 'bethel-digital',
   'bethelcard', 'bethel-card', 'support', 'help', 'www', 'app', 'static', 'assets', 'images',
   'fonts', 'media', 'manifest', 'well-known', 'notifications', 'parametres', 'demandes',
-  'statistiques', 'studio', 'realisations', 'equipe', 'abonnement', 'paiement', 'facture',
+  'statistiques', 'studio', 'apercu', 'realisations', 'equipe', 'abonnement', 'paiement', 'facture',
   'factures', 'commandes', 'root', 'administrateur', 'moderation', 'securite', 'status', 'statut',
 ])
 

@@ -1,4 +1,4 @@
-# ADR 0016 — Studio : mise en œuvre (étape 4a)
+# ADR 0016 — Studio : mise en œuvre (étapes 4a et 4b)
 
 - Date : 2026-12-13
 - Statut : Acceptée
@@ -37,7 +37,28 @@ L'ADR 0004 fixe la séparation entre brouillon et version publiée, et l'ADR 000
   - sur ordinateur, « Demande de devis » et « Infos pratiques » vont dans la colonne de contact, à droite ;
   - les infos pratiques sont donc écrites deux fois dans le HTML, une version visible selon la largeur d'écran (quelques centaines d'octets).
 
+### Étape 4b : éditeur
+
+- **Écriture par trois fonctions de la base**, réservées au propriétaire et aux administrateurs :
+  - `save_page_draft` : crée la page au premier enregistrement ;
+  - `publish_page` : publie la révision exacte que le serveur vient de valider, et l'inscrit au journal d'audit ;
+  - `restore_page_version` : copie une version dans le brouillon.
+- **Verrou optimiste.** Chaque écriture donne la révision qu'elle a lue. Si le brouillon a changé entre-temps, l'écriture est refusée et l'utilisateur est invité à recharger, au lieu d'écraser.
+- **Pas de clé de service.** Un administrateur qui appellerait ces fonctions directement, sans passer par l'écran, ne peut ni casser la page ni dépasser son offre :
+  - le rendu relit le document avec le schéma ;
+  - le rendu applique les droits de l'offre : blocs permis, niveau de thème (`theme_level`), retrait de la mention (`remove_branding`).
+- **Droits vérifiés à l'enregistrement** (`src/lib/studio/rights.ts`). On refuse d'ajouter ou de modifier un élément hors offre ; ce qui existe déjà après une rétrogradation est conservé.
+- **Restauration.**
+  - Revenir à la version en ligne (annuler ses modifications) est permis à toutes les offres.
+  - Reprendre une version plus ancienne demande `version_history` (Business et Enterprise).
+- **Aperçu** à l'adresse `/apercu`, réservée et non indexée.
+  - Il utilise le même rendu que la page publique, avec la mise en page du brouillon et les contenus publiés.
+  - Il s'affiche dans un cadre de l'écran Studio, en largeur téléphone (375 px) ou ordinateur (1 280 px réduite).
+- **Thème appliqué en 4b** : la couleur principale, par des variables CSS qui remplacent le vert (avec ses teintes foncée et claire), et la mention « Page créée avec Bethel Card ».
+  - Le badge « entreprise vérifiée » garde les couleurs Bethel, quel que soit le thème.
+  - Fonds, polices, arrondis et densité sont enregistrables mais pas encore appliqués ; l'écran le dit. Ils arrivent en 4c.
+
 ## Conséquences
 - En Starter, les blocs Équipe et Produits ne sont plus affichés (ADR 0005). Les fiches restent accessibles à leur propre adresse. Aucune entreprise réelle n'est concernée à ce jour.
-- Le thème est enregistré mais pas encore appliqué à l'affichage : il le sera avec l'éditeur (4b).
+- Les fiches collaborateurs et la page « Réalisations » ne reprennent pas encore la couleur de l'entreprise (4c).
 - Les blocs Galerie, Vidéo, Documents, Texte et bouton et Rendez-vous, ainsi que les blocs multiples, arrivent en 4c.
