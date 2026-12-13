@@ -71,3 +71,11 @@ Aujourd'hui, le bouton « Demander un devis » ouvre seulement WhatsApp : la dem
    - Variante : les tâches planifiées de Vercel. Avec l'offre gratuite, elles ne tournent qu'une fois par jour, et la relance partirait entre 24 h et 48 h.
 4. **Le formulaire** : nom, numéro WhatsApp (obligatoire), e-mail (facultatif), localité (facultative), service, message (1 000 caractères au plus), case de consentement à la transmission de la demande à l'entreprise.
 5. **L'adresse d'expédition des e-mails** : quel domaine ? Par exemple `bethelcard.com`, s'il est acheté, ou un domaine de Bethel Digital, avec une adresse du type `demandes@…`.
+
+## Décisions du fondateur (2026-12-14)
+
+1. Découpage validé : 5a, puis 5b, puis 5c, chacune vérifiée avant la suivante.
+2. « Demander un devis » ouvre le formulaire ; le bouton WhatsApp reste à côté.
+3. Tâches planifiées : Supabase (`pg_cron`), toutes les heures.
+4. Formulaire : champs proposés, sans remarque du fondateur.
+5. Adresse d'expédition : domaine `bethelcard.com` (à acheter ou à vérifier dans Resend avant 5b).
