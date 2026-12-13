@@ -85,6 +85,8 @@ L'étape est longue. Je la découpe en trois parties, et je te montre le résult
 
 ### Décision 1 — Que fait « Demander un devis » à l'étape 2 ?
 
+**Appliquée le 2026-12-13 (recommandation retenue, ADR 0014).**
+
 La feuille de route met « devis » à l'étape 2, et « formulaire avec captcha, relais WhatsApp et e-mail, statuts, notes » à l'étape 5.
 
 **Ma recommandation :** à l'étape 2, le bouton ouvre **WhatsApp avec un message prérempli** qui cite le service choisi (« Bonjour, je souhaite un devis pour : Forage de puits. »). Le formulaire enregistré, avec captcha, limitation de débit et boîte de réception, arrive complet à l'étape 5.
@@ -94,6 +96,8 @@ Pourquoi : un formulaire qui enregistre des demandes sans écran pour les lire n
 Autre possibilité : construire le formulaire dès l'étape 2 et avancer une partie de l'étape 5. L'étape 2 serait alors nettement plus longue.
 
 ### Décision 2 — Comment la page publique lit les données
+
+**Appliquée le 2026-12-13 (option A, ADR 0014).**
 
 Les visiteurs n'ont aucun droit sur les tables (rôle `anon`, étape 1). Trois possibilités :
 

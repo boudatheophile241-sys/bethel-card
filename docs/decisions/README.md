@@ -17,6 +17,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0011](0011-outillage-et-base-de-test.md) | Outillage et base de données de test | Acceptée | 2026-12-12 |
 | [0012](0012-verification-email-maison.md) | Vérification de l'adresse e-mail par nos propres jetons | Acceptée | 2026-12-12 |
 | [0013](0013-contenu-images-quotas.md) | Contenu de la page : images, quotas et produits | Acceptée | 2026-12-12 |
+| [0014](0014-lecture-publique.md) | Lecture publique des pages d'entreprise | Acceptée | 2026-12-13 |
 
 ## Modèle
 

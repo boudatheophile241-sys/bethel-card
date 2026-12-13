@@ -122,7 +122,7 @@ select throws_ok(
 select lives_ok(
   $$ update public.organizations
      set about = 'Présentation', key_figures = '[{"value":"10 ans","label":"d''expérience"}]',
-         service_area = 'Tout le Burkina Faso', extra_phones = array['+22667580212']
+         service_area = 'Tout le Burkina Faso', extra_phones = array['+22676000088']
      where id = '0a000000-0000-0000-0000-00000000000a' $$,
   'Le propriétaire complète la présentation de son entreprise'
 );

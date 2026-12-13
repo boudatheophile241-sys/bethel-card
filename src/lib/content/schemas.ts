@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DAYS, type DayKey, type OpeningHours } from './days'
 import { SECTORS } from '@/lib/validation/schemas'
 import { slugify } from '@/lib/validation/slug'
 
@@ -182,17 +183,7 @@ export const projectSchema = z.object({
 })
 
 // ------------------------------------------------------------------ horaires
-export const DAYS = [
-  { key: 'mon', label: 'Lundi' },
-  { key: 'tue', label: 'Mardi' },
-  { key: 'wed', label: 'Mercredi' },
-  { key: 'thu', label: 'Jeudi' },
-  { key: 'fri', label: 'Vendredi' },
-  { key: 'sat', label: 'Samedi' },
-  { key: 'sun', label: 'Dimanche' },
-] as const
-
-export type DayKey = (typeof DAYS)[number]['key']
+export { DAYS, type DayKey, type OpeningHours }
 
 const time = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Heure invalide (format 08:00).')
 
@@ -210,7 +201,6 @@ export const openingHoursSchema = z.union([
   }),
 ])
 
-export type OpeningHours = z.infer<typeof openingHoursSchema>
 
 /** Lit les horaires du formulaire (une plage par jour dans l'interface v1). */
 export function parseOpeningHours(form: FormData): { value: OpeningHours | null; error?: string } {

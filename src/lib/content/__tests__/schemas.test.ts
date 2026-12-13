@@ -11,13 +11,13 @@ import {
 
 describe('liens', () => {
   it('accepte https et complète une adresse sans protocole', () => {
-    expect(optionalHttpsUrl.parse('https://agm.bf/contact')).toBe('https://agm.bf/contact')
-    expect(optionalHttpsUrl.parse('agm-energie.com')).toBe('https://agm-energie.com')
+    expect(optionalHttpsUrl.parse('https://sahel.bf/contact')).toBe('https://sahel.bf/contact')
+    expect(optionalHttpsUrl.parse('sahel-energie.com')).toBe('https://sahel-energie.com')
     expect(optionalHttpsUrl.parse('')).toBeNull()
   })
 
   it('refuse tout autre protocole et les identifiants dans l’adresse', () => {
-    for (const bad of ['http://agm.bf', 'javascript:alert(1)', 'data:text/html,x', 'https://a:b@agm.bf', 'ftp://agm.bf']) {
+    for (const bad of ['http://sahel.bf', 'javascript:alert(1)', 'data:text/html,x', 'https://a:b@sahel.bf', 'ftp://sahel.bf']) {
       expect(optionalHttpsUrl.safeParse(bad).success, bad).toBe(false)
     }
   })
@@ -25,8 +25,8 @@ describe('liens', () => {
 
 describe('numéros et prix', () => {
   it('normalise les numéros burkinabè', () => {
-    expect(optionalPhoneBf.parse('61 01 48 83')).toBe('+22661014883')
-    expect(optionalPhoneBf.parse('0022667580212')).toBe('+22667580212')
+    expect(optionalPhoneBf.parse('70 00 00 99')).toBe('+22670000099')
+    expect(optionalPhoneBf.parse('0022676000088')).toBe('+22676000088')
     expect(optionalPhoneBf.parse('')).toBeNull()
     expect(optionalPhoneBf.safeParse('1234').success).toBe(false)
   })
