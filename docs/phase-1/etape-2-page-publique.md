@@ -39,6 +39,7 @@ L'étape est longue. Je la découpe en trois parties, et je te montre le résult
 | **2a. Contenu** | tables, RLS et tests ; envoi d'images ; écrans de saisie dans `/espace` ; statut Publié / Brouillon ; quotas par offre | tu saisis le contenu d'une entreprise test depuis ton téléphone |
 | **2b. Page publique** | `/{entreprise}`, fiche collaborateur, liste et détail des réalisations, vCard, états (complète, minimale, suspendue, introuvable), mise en cache | la page s'affiche correctement pour chaque état |
 | **2c. Mise en ligne de test** | déploiement Vercel, mesure en 3G simulée, essais de la vCard sur téléphones | critère de sortie atteint |
+| **2d. Finitions** (ajoutée le 2026-12-13) | page entreprise en version ordinateur (maquette « Page entreprise ordinateur ») ; bandeau de couverture sans photo ; accueil de Bethel Card (maquette « Accueil »), où seules les fonctions déjà en service sont présentées comme disponibles, les autres sous « En préparation » | la page et l'accueil s'affichent bien sur téléphone et sur ordinateur |
 
 ## Contenu détaillé
 

@@ -56,6 +56,43 @@ export function QuickAction({ href, label, path, tone = 'ink', external }: { hre
   )
 }
 
+/** Bouton secondaire de l'en-tête, version ordinateur. */
+export function DesktopAction({ href, path, children, external, download }: { href: string; path: string; children: ReactNode; external?: boolean; download?: boolean }) {
+  return (
+    <a
+      href={href}
+      download={download || undefined}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      className="flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-[#C9D4CF] bg-white px-4 text-[15px] font-semibold text-encre hover:border-encre"
+    >
+      <Stroke path={path} className="h-[18px] w-[18px]" width={2} />
+      {children}
+    </a>
+  )
+}
+
+/**
+ * Bandeau de couverture quand l'entreprise n'a pas encore de photo : dégradé
+ * aux couleurs de la marque et ondes (rappel du sans-contact). Ni image ni
+ * script, aucun coût de chargement.
+ */
+export function CoverArt() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 overflow-hidden bg-nuit bg-[radial-gradient(120%_110%_at_100%_0%,rgba(94,227,161,0.20),transparent_55%),radial-gradient(90%_100%_at_0%_100%,rgba(18,122,80,0.65),transparent_65%)]"
+    >
+      <svg viewBox="0 0 200 200" className="absolute -right-10 top-1/2 aspect-square h-[150%] -translate-y-1/2 text-menthe/25" fill="none" stroke="currentColor" strokeWidth="1.2">
+        <circle cx="200" cy="100" r="36" />
+        <circle cx="200" cy="100" r="64" />
+        <circle cx="200" cy="100" r="92" />
+        <circle cx="200" cy="100" r="120" />
+        <circle cx="200" cy="100" r="148" />
+      </svg>
+    </div>
+  )
+}
+
 export function WhatsAppButton({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
   return (
     <a

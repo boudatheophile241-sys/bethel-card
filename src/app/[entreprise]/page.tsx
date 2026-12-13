@@ -6,7 +6,9 @@ import { isIconName } from '@/components/icons'
 import { OpenNow, ShareButton } from '@/components/public/client'
 import {
   ACTION_PATHS,
+  CoverArt,
   DemoNotice,
+  DesktopAction,
   MemberAvatar,
   OrgLogo,
   OutlineLink,
@@ -153,12 +155,15 @@ function FullPage({ page }: { page: FullData }) {
   let memberIndex = 0
 
   return (
-    <div className="mx-auto max-w-3xl pb-28">
+    // Mobile : une colonne (maquette « Page entreprise mobile »). Ordinateur, à
+    // partir de 1024 px : couverture pleine largeur, puis contenu et colonne de
+    // contact côte à côte (maquette « Page entreprise ordinateur »).
+    <div className="mx-auto max-w-3xl pb-28 lg:max-w-none lg:pb-0">
       {org.is_demo && <DemoNotice />}
       <header>
-        <div className="relative h-44 bg-nuit sm:h-56">
-          {cover && <Image src={cover} alt="" fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />}
-          <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2">
+        <div className="relative h-44 bg-nuit sm:h-56 lg:h-72">
+          {cover ? <Image src={cover} alt="" fill priority sizes="100vw" className="object-cover" /> : <CoverArt />}
+          <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2 lg:inset-x-6 lg:top-5">
             {place ? (
               <span className="rounded-full bg-nuit/80 px-2.5 py-1.5 text-xs font-semibold text-white">{place}</span>
             ) : (
@@ -167,23 +172,71 @@ function FullPage({ page }: { page: FullData }) {
             <ShareButton title={org.name} url={siteUrl(`/${org.slug}`)} />
           </div>
         </div>
-        <div className="relative mx-4 -mt-14 flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_rgba(10,31,23,0.10)]">
-          <div className="flex items-end justify-between gap-3">
-            <div className="-mt-12">
-              <OrgLogo src={mediaUrl(org.logo)} name={org.name} />
+        <div className="lg:mx-auto lg:max-w-6xl lg:px-2">
+          <div className="relative mx-4 -mt-14 flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_rgba(10,31,23,0.10)] lg:-mt-24 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:rounded-[26px] lg:p-7">
+            <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:gap-6">
+              <div className="flex items-end justify-between gap-3">
+                <div className="-mt-12 lg:-mt-16">
+                  <OrgLogo src={mediaUrl(org.logo)} name={org.name} />
+                </div>
+                {org.verified && (
+                  <span className="lg:hidden">
+                    <VerifiedBadge />
+                  </span>
+                )}
+              </div>
+              <div className="flex min-w-0 flex-col gap-3 lg:gap-2">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <h1 className="font-titre text-[26px] font-semibold leading-tight lg:text-[34px]">{org.name}</h1>
+                    {org.verified && (
+                      <span className="hidden lg:inline-flex">
+                        <VerifiedBadge />
+                      </span>
+                    )}
+                  </div>
+                  {org.sector && <p className="text-sm font-medium text-vert-profond lg:text-[15px]">{org.sector}</p>}
+                </div>
+                {(org.tagline || org.description) && (
+                  <p className="text-[15px] leading-relaxed text-ardoise lg:max-w-xl lg:text-base">{org.tagline || org.description}</p>
+                )}
+                {org.opening_hours && <OpenNow hours={org.opening_hours} />}
+              </div>
             </div>
-            {org.verified && <VerifiedBadge />}
+
+            <nav aria-label="Contacter l'entreprise" className="hidden shrink-0 flex-wrap justify-end gap-2.5 lg:flex lg:max-w-[430px]">
+              {org.whatsapp && (
+                <WhatsAppButton href={whatsappLink(org.whatsapp)} className="h-12 rounded-xl">
+                  WhatsApp
+                </WhatsAppButton>
+              )}
+              {org.phone && (
+                <DesktopAction href={telLink(org.phone)} path={ACTION_PATHS.call}>
+                  Appeler
+                </DesktopAction>
+              )}
+              <DesktopAction href={`/${org.slug}/contact.vcf`} path={ACTION_PATHS.contact} download>
+                Enregistrer le contact
+              </DesktopAction>
+              {website ? (
+                <DesktopAction href={website} path={ACTION_PATHS.web} external>
+                  Site web
+                </DesktopAction>
+              ) : (
+                org.email && (
+                  <DesktopAction href={mailtoLink(org.email)} path={ACTION_PATHS.mail}>
+                    E-mail
+                  </DesktopAction>
+                )
+              )}
+            </nav>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <h1 className="font-titre text-[26px] font-semibold leading-tight">{org.name}</h1>
-            {org.sector && <p className="text-sm font-medium text-vert-profond">{org.sector}</p>}
-          </div>
-          {(org.tagline || org.description) && <p className="text-[15px] leading-relaxed text-ardoise">{org.tagline || org.description}</p>}
-          {org.opening_hours && <OpenNow hours={org.opening_hours} />}
         </div>
       </header>
 
-      <nav aria-label="Contacter l'entreprise" className="grid grid-cols-4 gap-2 px-4 pt-3.5">
+      <div className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-4 lg:px-2 lg:pb-8">
+      <div className="min-w-0">
+      <nav aria-label="Contacter l'entreprise" className="grid grid-cols-4 gap-2 px-4 pt-3.5 lg:hidden">
         {org.whatsapp && <QuickAction href={whatsappLink(org.whatsapp)} label="WhatsApp" path={ACTION_PATHS.whatsapp} tone="wa" external />}
         {org.phone && <QuickAction href={telLink(org.phone)} label="Appeler" path={ACTION_PATHS.call} />}
         {website ? (
@@ -193,7 +246,7 @@ function FullPage({ page }: { page: FullData }) {
         )}
         {directions && <QuickAction href={directions} label="Itinéraire" path={ACTION_PATHS.map} external />}
       </nav>
-      <div className="px-4 pt-2.5">
+      <div className="px-4 pt-2.5 lg:hidden">
         <OutlineLink href={`/${org.slug}/contact.vcf`} download>
           <Stroke path={ACTION_PATHS.contact} />
           Enregistrer dans mes contacts
@@ -240,7 +293,7 @@ function FullPage({ page }: { page: FullData }) {
 
       {products.length > 0 && (
         <Section id="produits" title="Nos produits">
-          <ul className="grid gap-2.5 sm:grid-cols-2">
+          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => {
               const image = mediaUrl(p.image)
               const price = productPrice(p.price, p.price_label)
@@ -248,7 +301,7 @@ function FullPage({ page }: { page: FullData }) {
                 <li key={p.id} className="overflow-hidden rounded-[18px] bg-white">
                   {image && (
                     <div className="relative aspect-square bg-white">
-                      <Image src={image} alt={p.name} fill sizes="(min-width: 640px) 360px, 100vw" className="object-contain" />
+                      <Image src={image} alt={p.name} fill sizes="(min-width: 1024px) 250px, (min-width: 640px) 360px, 100vw" className="object-contain" />
                     </div>
                   )}
                   <div className="flex flex-col gap-1.5 p-4">
@@ -299,7 +352,7 @@ function FullPage({ page }: { page: FullData }) {
             {teamGroups.map((group) => (
               <div key={group.name ?? '-'} className="flex flex-col gap-1.5">
                 {group.name && <h3 className="text-xs font-semibold uppercase tracking-wider text-ardoise">{group.name}</h3>}
-                <ul className="flex flex-col gap-1.5">
+                <ul className="flex flex-col gap-1.5 lg:grid lg:grid-cols-2 lg:gap-2.5">
                   {group.members.map((m) => {
                     const index = memberIndex++
                     const name = `${m.first_name} ${m.last_name}`.trim()
@@ -331,7 +384,34 @@ function FullPage({ page }: { page: FullData }) {
           </div>
         </Section>
       )}
+      </div>
 
+      <aside className="min-w-0">
+      {quote && (
+        <section aria-labelledby="devis-titre" className="hidden px-4 pt-8 lg:block">
+          <div className="flex flex-col gap-3.5 rounded-[22px] border border-bordure bg-white p-6">
+            <h2 id="devis-titre" className="font-titre text-xl font-semibold">
+              Demander un devis
+            </h2>
+            <p className="text-sm leading-relaxed text-ardoise">
+              Décrivez votre besoin sur WhatsApp : votre message arrive directement chez {org.name}.
+            </p>
+            <a
+              href={quote}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 items-center justify-center rounded-xl bg-vert px-4 text-[15px] font-semibold text-white hover:bg-vert-profond"
+            >
+              Demander un devis
+            </a>
+            {org.phone && (
+              <a href={telLink(org.phone)} className="flex min-h-11 items-center justify-center text-sm font-semibold text-vert-profond">
+                Ou appeler le {formatPhone(org.phone)}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
       <Section id="infos" title="Infos pratiques">
         <dl className="flex flex-col gap-3.5 rounded-[18px] bg-white p-4 text-sm">
           {(org.address || org.city) && (
@@ -397,11 +477,13 @@ function FullPage({ page }: { page: FullData }) {
           )}
         </dl>
       </Section>
+      </aside>
+      </div>
 
       <PublicFooter />
 
       {(org.whatsapp || quote) && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95 lg:hidden">
           <div className="mx-auto flex max-w-3xl gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             {org.whatsapp && (
               <WhatsAppButton href={whatsappLink(org.whatsapp)} className="flex-1">
