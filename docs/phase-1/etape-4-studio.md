@@ -59,6 +59,12 @@ Le bloc « Demande de devis » garde son comportement actuel (WhatsApp prérempl
    - Le glisser-déposer demande une bibliothèque de plus.
 3. **Le testeur du critère de sortie** : qui sera la personne non technique qui crée une page sans aide ?
 
+## Décisions du fondateur (2026-12-13)
+
+1. Découpage validé : 4a, puis 4b, puis 4c, chacune vérifiée avant la suivante.
+2. Réordonner : boutons « monter » et « descendre » ; glisser-déposer plus tard si les essais le demandent.
+3. Testeur du critère de sortie : une personne d'AGM Énergie, sur sa vraie page.
+
 ## Fichiers prévus
 
 - `supabase/migrations/…_studio.sql` et `supabase/tests/012_studio_test.sql`
