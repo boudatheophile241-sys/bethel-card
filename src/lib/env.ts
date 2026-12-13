@@ -7,11 +7,18 @@ const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
 })
 
+// Déploiement de test Vercel sans NEXT_PUBLIC_SITE_URL : adresse stable de la branche
+// (variable système exposée par Vercel au moment du build).
+function vercelUrl() {
+  const host = process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL || process.env.NEXT_PUBLIC_VERCEL_URL
+  return host ? `https://${host}` : undefined
+}
+
 export function publicEnv() {
   const parsed = publicSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || vercelUrl(),
   })
   if (!parsed.success) {
     throw new Error(
