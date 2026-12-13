@@ -101,6 +101,8 @@ export type PublicPage =
       remove_branding?: boolean
       /** Médias cités par les blocs Galerie et Documents de la mise en page. */
       layout_media?: Record<string, LayoutMedia>
+      /** Formulaire de devis ouvert : offre, page complète, adresse du propriétaire confirmée (Q 25). */
+      accepts_leads?: boolean
     }
 
 export type LayoutMedia = { path: string; mime: string; size: number; width: number | null; height: number | null; alt: string | null }

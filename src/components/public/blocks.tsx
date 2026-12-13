@@ -32,6 +32,19 @@ export type FullData = Extract<PublicPage, { state: 'full' }>
 type Of<T extends Block['type']> = Extract<Block, { type: T }>
 type Props<T extends Block['type']> = { block: Of<T>; page: FullData }
 
+/**
+ * Cible des boutons « Demander un devis » : le formulaire quand l'entreprise
+ * reçoit des demandes (étape 5a), sinon un message WhatsApp prérempli (Q 25).
+ */
+export function quoteTarget(page: FullData, service?: { id: string; title: string }): { href: string; external: boolean } | null {
+  const { org } = page
+  if (page.accepts_leads) return { href: `/${org.slug}/devis${service?.id ? `?service=${service.id}` : ''}`, external: false }
+  if (!org.whatsapp) return null
+  return { href: whatsappLink(org.whatsapp, quoteMessage(org.name, service?.title)), external: true }
+}
+
+const external = (on: boolean) => (on ? { target: '_blank', rel: 'noopener noreferrer' } : {})
+
 // --------------------------------------------------------- en-tête (fixe)
 export function HeaderBlock({ block, page }: Props<'header'>) {
   const { org } = page
@@ -141,7 +154,7 @@ export function ActionsBlock({ page }: Props<'actions'>) {
 /** Barre collante en bas de l'écran sur téléphone (WhatsApp et devis). */
 export function StickyBar({ page, withQuote }: { page: FullData; withQuote: boolean }) {
   const { org } = page
-  const quote = withQuote && org.whatsapp ? whatsappLink(org.whatsapp, quoteMessage(org.name)) : null
+  const quote = withQuote ? quoteTarget(page) : null
   if (!org.whatsapp && !quote) return null
   return (
     <div className="fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95 lg:hidden">
@@ -152,7 +165,7 @@ export function StickyBar({ page, withQuote }: { page: FullData; withQuote: bool
           </WhatsAppButton>
         )}
         {quote && (
-          <a href={quote} target="_blank" rel="noopener noreferrer" className="flex h-13 flex-1 items-center justify-center rounded-2xl bg-vert px-4 text-[15px] font-semibold text-white hover:bg-vert-profond">
+          <a href={quote.href} {...external(quote.external)} className="flex h-13 flex-1 items-center justify-center rounded-2xl bg-vert px-4 text-[15px] font-semibold text-white hover:bg-vert-profond">
             Demander un devis
           </a>
         )}
@@ -185,26 +198,29 @@ export function AboutBlock({ block, page }: Props<'about'>) {
 
 // ---------------------------------------------------------------- services
 export function ServicesBlock({ block, page }: Props<'services'>) {
-  const { org, services } = page
+  const { services } = page
   if (services.length === 0) return null
   return (
     <Section id={block.id} title={block.title ?? 'Nos services'} intro={block.intro}>
       <ul className="grid gap-2.5 sm:grid-cols-2">
-        {services.map((s) => (
+        {services.map((s) => {
+          const quote = quoteTarget(page, s)
+          return (
           <li key={s.id} className="flex gap-3.5 rounded-2xl bg-carte p-4">
             <ServiceIcon name={s.icon && isIconName(s.icon) ? s.icon : 'wrench'} />
             <div className="flex min-w-0 grow flex-col gap-1.5">
               <h3 className="break-words text-base font-semibold">{s.title}</h3>
               {s.description && <p className="text-sm leading-relaxed text-ardoise">{s.description}</p>}
               {block.settings.showPrice && s.price_label && <p className="text-sm font-semibold text-vert-profond">{s.price_label}</p>}
-              {org.whatsapp && (
-                <SoftLink href={whatsappLink(org.whatsapp, quoteMessage(org.name, s.title))} target="_blank" rel="noopener noreferrer" className="mt-0.5 self-start">
+              {quote && (
+                <SoftLink href={quote.href} {...external(quote.external)} className="mt-0.5 self-start">
                   Demander un devis
                 </SoftLink>
               )}
             </div>
           </li>
-        ))}
+          )
+        })}
       </ul>
     </Section>
   )
@@ -334,12 +350,13 @@ export function TeamBlock({ block, page }: Props<'team'>) {
 }
 
 // -------------------------------------------------------- demande de devis
-// Jusqu'à l'étape 5 : message WhatsApp prérempli. Sur téléphone, la barre
-// collante porte le bouton ; ce bloc s'affiche dans la colonne de contact.
+// Formulaire de devis (étape 5a) ou, s'il est fermé, message WhatsApp prérempli.
+// Sur téléphone, la barre collante porte le bouton ; ce bloc s'affiche dans la
+// colonne de contact.
 export function QuoteBlock({ block, page }: Props<'quote'>) {
   const { org } = page
-  if (!org.whatsapp) return null
-  const quote = whatsappLink(org.whatsapp, quoteMessage(org.name))
+  const quote = quoteTarget(page)
+  if (!quote) return null
   return (
     <section aria-labelledby={`${block.id}-titre`} className="hidden px-4 pt-[var(--section-gap,2rem)] lg:block">
       <div className="flex flex-col gap-3.5 rounded-3xl border border-bordure bg-carte p-6">
@@ -347,12 +364,14 @@ export function QuoteBlock({ block, page }: Props<'quote'>) {
           {block.title ?? 'Demander un devis'}
         </h2>
         <p className="text-sm leading-relaxed text-ardoise">
-          {block.intro ?? `Décrivez votre besoin sur WhatsApp : votre message arrive directement chez ${org.name}.`}
+          {block.intro ??
+            (quote.external
+              ? `Décrivez votre besoin sur WhatsApp : votre message arrive directement chez ${org.name}.`
+              : `Décrivez votre besoin en quelques lignes : ${org.name} vous répond sur WhatsApp.`)}
         </p>
         <a
-          href={quote}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={quote.href}
+          {...external(quote.external)}
           className="flex h-12 items-center justify-center rounded-xl bg-vert px-4 text-[15px] font-semibold text-white hover:bg-vert-profond"
         >
           Demander un devis
@@ -554,7 +573,7 @@ export function TextButtonBlock({ block, page }: Props<'text_button'>) {
   const { text, buttonLabel, buttonAction, buttonUrl } = block.settings
   const href =
     buttonAction === 'quote'
-      ? org.whatsapp && whatsappLink(org.whatsapp, quoteMessage(org.name))
+      ? quoteTarget(page)?.href
       : buttonAction === 'whatsapp'
         ? org.whatsapp && whatsappLink(org.whatsapp, 'Bonjour, ')
         : buttonAction === 'call'
@@ -567,7 +586,11 @@ export function TextButtonBlock({ block, page }: Props<'text_button'>) {
     <>
       {text && <p className="whitespace-pre-line text-[15px] leading-relaxed text-encre">{text}</p>}
       {href &&
-        (buttonAction === 'quote' || buttonAction === 'whatsapp' ? (
+        (buttonAction === 'quote' && page.accepts_leads ? (
+          <Link href={href} className="flex h-13 items-center justify-center rounded-2xl bg-vert px-4 text-[15px] font-semibold text-white hover:bg-vert-profond">
+            {label}
+          </Link>
+        ) : buttonAction === 'quote' || buttonAction === 'whatsapp' ? (
           <WhatsAppButton href={href}>{label}</WhatsAppButton>
         ) : (
           <OutlineLink href={href} {...(buttonAction === 'link' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>

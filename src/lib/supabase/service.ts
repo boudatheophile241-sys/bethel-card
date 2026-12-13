@@ -5,6 +5,8 @@ import { publicEnv } from '@/lib/env'
 // Client « service » : contourne la RLS. Réservé à des opérations serveur précises
 // et listées (CLAUDE.md § 4) :
 //   - jetons de vérification d'e-mail (email_verifications) ;
+//   - demandes de devis publiques : submit_lead et rate_limit_hit, après le
+//     captcha (src/app/[entreprise]/devis/actions.ts, étape 5a) ;
 // Toute nouvelle utilisation doit être ajoutée à cette liste et justifiée.
 export function createServiceClient() {
   const secret = process.env.SUPABASE_SECRET_KEY

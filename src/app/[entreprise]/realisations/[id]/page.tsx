@@ -3,9 +3,9 @@ import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { BackLink, DemoNotice, PageSkeleton, PublicFooter, SoftLink } from '@/components/public/parts'
-import { quoteMessage, whatsappLink } from '@/lib/public/links'
 import { getPublicPage, getPublicProject, mediaUrl, normalizeSlug, siteUrl } from '@/lib/public/page-data'
 import { ThemeRoot, publishedLayout } from '@/components/public/full-page'
+import { quoteTarget } from '@/components/public/blocks'
 
 type Params = Promise<{ entreprise: string; id: string }>
 
@@ -50,6 +50,8 @@ async function ProjectContent({ params }: { params: Params }) {
   if (!project || page.state !== 'full') redirect(`/${page.org.slug}/realisations`)
   const layout = publishedLayout(page)
   const org = page.org
+  const subject = project.service ?? project.title
+  const quote = quoteTarget(page, page.services.find((s) => s.title === project.service) ?? { id: '', title: subject })
   const meta = [project.category, project.location, project.completed_on?.slice(0, 4)].filter(Boolean).join(' · ')
 
   return (
@@ -76,10 +78,10 @@ async function ProjectContent({ params }: { params: Params }) {
           </ul>
         )}
         {project.description && <p className="mt-4 whitespace-pre-line rounded-2xl bg-carte p-4 text-[15px] leading-relaxed">{project.description}</p>}
-        {org.whatsapp && (
+        {quote && (
           <div className="mt-4 rounded-2xl bg-carte p-4">
             <p className="text-[15px] font-semibold">Un projet similaire ?</p>
-            <SoftLink href={whatsappLink(org.whatsapp, quoteMessage(org.name, project.service ?? project.title))} target="_blank" rel="noopener noreferrer" className="mt-2">
+            <SoftLink href={quote.href} {...(quote.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="mt-2">
               Demander un devis
             </SoftLink>
           </div>

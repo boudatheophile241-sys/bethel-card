@@ -79,3 +79,9 @@ Aujourd'hui, le bouton « Demander un devis » ouvre seulement WhatsApp : la dem
 3. Tâches planifiées : Supabase (`pg_cron`), toutes les heures.
 4. Formulaire : champs proposés, sans remarque du fondateur.
 5. Adresse d'expédition : domaine `bethelcard.com` (à acheter ou à vérifier dans Resend avant 5b).
+
+## Avancement
+
+| Partie | État | Vérifications |
+|---|---|---|
+| 5a. Formulaire et réception | code fait, essai réel du formulaire ouvert à faire | Base : 15 fichiers de tests, 221 assertions au vert sur Supabase (dont 22 pour les demandes : isolation, aucun accès de l'équipe Bethel Digital, refus, routage, débit). 92 tests unitaires. Navigateur : formulaire fermé (adresse non confirmée) remplacé par WhatsApp et Appel ; page AGM inchangée. Voir ADR 0017. |

@@ -19,7 +19,7 @@ export const BLOCK_LABELS: Record<BlockType, { name: string; title: string; hint
 }
 
 export const BUTTON_ACTION_OPTIONS = [
-  { value: 'quote', label: 'Demander un devis (WhatsApp)' },
+  { value: 'quote', label: 'Demander un devis' },
   { value: 'whatsapp', label: 'Écrire sur WhatsApp' },
   { value: 'call', label: 'Appeler' },
   { value: 'link', label: 'Ouvrir un lien' },
