@@ -23,9 +23,9 @@ const SUPABASE_SHIM = `
 create role anon nologin noinherit;
 create role authenticated nologin noinherit;
 create role service_role nologin noinherit bypassrls;
--- Droits par défaut du projet hébergé : les nouvelles tables reçoivent
--- REFERENCES, TRIGGER, TRUNCATE et MAINTAIN pour les rôles de l'API.
-alter default privileges in schema public grant references, trigger, truncate, maintain on tables to anon, authenticated, service_role;
+-- Droits par défaut d'une installation Supabase neuve (CLI, nouveau projet) : tout, à tous.
+-- Cas le plus permissif : chaque migration doit retirer ce qu'elle ne veut pas donner.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 create schema auth;
 create schema extensions;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
