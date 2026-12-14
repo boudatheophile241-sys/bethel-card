@@ -70,6 +70,14 @@ Chaque partie est terminée, testée et essayée dans le navigateur avant la sui
 4. **La montée en gamme au prorata** (ADR 0010) dès 6a, ou plus simple pour le pilote : nouvelle offre **à la prochaine échéance** seulement. Recommandé : le prorata, déjà décidé, testé par des cas chiffrés.
 5. **L'objectif de délai de validation** affiché au client après sa déclaration, par exemple « sous 24 h ouvrées ».
 
+## Décisions du fondateur (2026-12-14)
+
+1. Découpage validé : 6a, puis 6b, puis 6c, chacune vérifiée avant la suivante.
+2. Moyens de paiement : numéros marchands Orange Money et Moov Money et compte bancaire saisis par le fondateur dans la console (`super_admin`), jamais dans le code ni dans Git. Tant qu'aucun moyen n'est saisi, la page de paiement l'indique et n'accepte pas de déclaration.
+3. Document remis après paiement : **reçu numéroté** (`BC-2026-000001`) consultable et imprimable dans l'espace client, avec les mentions légales de Bethel Digital (raison sociale, RCCM, IFU, adresse) saisies dans la console. Facture conforme après le pilote.
+4. Montée en gamme : **au prorata** des jours restants, dès 6a (ADR 0010).
+5. Délai de validation affiché au client : **« sous 24 h ouvrées »**.
+
 ## Dépendances
 
 | Élément | Pour | État |
