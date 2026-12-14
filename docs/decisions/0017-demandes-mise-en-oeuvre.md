@@ -44,4 +44,4 @@ Le bouton « Demander un devis » ouvrait seulement WhatsApp : la demande n'éta
 ### Conséquences
 - Tant que Resend n'est pas configuré, la production refuse d'envoyer : les e-mails restent en attente puis échouent après 5 tentatives, et les gestionnaires ne voient les demandes que dans l'espace client.
 - Le responsable d'un service (fiche sans compte en MVP) reçoit l'e-mail, mais le lien « Voir la demande » demande un compte de gestionnaire.
-- Dans l'export, un numéro au format `+226…` apparaît précédé d'une apostrophe : c'est la protection contre les formules.
+- Dans l'export, le numéro WhatsApp est écrit `226 70 11 22 33` (sans « + », qui serait pris pour une formule par le tableur).

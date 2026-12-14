@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireOrgRole } from '@/lib/auth/guards'
 import { STATUS_LABELS, csvCell, isLeadStatus } from '@/lib/leads/labels'
+import { formatPhone } from '@/lib/public/links'
 import { createClient } from '@/lib/supabase/server'
 
 // Export CSV des demandes (droit lead_export, toutes les offres, même
@@ -42,7 +43,9 @@ export async function GET() {
     [
       date(r.created_at),
       r.anonymized_at ? 'Demande effacée' : r.name,
-      r.whatsapp,
+      // « 226 70 11 22 33 » : lu comme du texte par le tableur, sans « + » initial
+      // qui serait pris pour une formule.
+      r.whatsapp ? formatPhone(r.whatsapp).replace(/^\+/, '') : '',
       r.email,
       r.locality,
       r.services?.title ?? '',

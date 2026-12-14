@@ -57,7 +57,7 @@ async function LeadDetail({ params }: { params: Params }) {
       .eq('organization_id', membership.organizationId)
       .maybeSingle(),
     supabase.from('lead_notes').select('id, body, created_at').eq('lead_id', id).order('created_at'),
-    supabase.from('lead_events').select('id, event, data, created_at').eq('lead_id', id).order('created_at'),
+    supabase.from('lead_events').select('id, event, data, created_at').eq('lead_id', id).order('created_at').order('id'),
     supabase
       .from('member_profiles')
       .select('id, first_name, last_name')
@@ -68,6 +68,10 @@ async function LeadDetail({ params }: { params: Params }) {
     getEntitlements(supabase, membership.organizationId),
   ])
   const lead = data as unknown as Lead | null
+  // « Reçue » toujours en tête : l'événement « prévenus » est écrit dans la même seconde.
+  const history = ((events ?? []) as { id: number; event: string; data: Record<string, unknown>; created_at: string }[]).toSorted(
+    (a, b) => Number(b.event === 'received') - Number(a.event === 'received'),
+  )
   if (!lead) notFound()
 
   const level = inboxLevel(entitlements.value('lead_inbox'))
@@ -180,11 +184,11 @@ async function LeadDetail({ params }: { params: Params }) {
         </>
       )}
 
-      {level === 'full' && (events ?? []).length > 0 && (
+      {level === 'full' && history.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="font-titre text-lg font-semibold">Historique</h2>
           <ol className="flex flex-col gap-1.5 text-[13px]">
-            {((events ?? []) as { id: number; event: string; data: Record<string, unknown>; created_at: string }[]).map((e) => (
+            {history.map((e) => (
               <li key={e.id} className="flex gap-2">
                 <span className="shrink-0 text-ardoise">{dateFr(e.created_at)}</span>
                 <span>
