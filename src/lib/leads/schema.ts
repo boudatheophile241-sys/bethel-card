@@ -30,6 +30,7 @@ export const leadFormSchema = z.object({
     .optional(),
   message: z.string().trim().min(5, 'Décrivez votre besoin en quelques mots.').max(1000, '1 000 caractères au plus.'),
   consent: z.literal('on', { error: 'Cochez la case pour que votre demande puisse être transmise.' }),
+  n: z.literal('1').optional().catch(undefined),
   via: z
     .string()
     .regex(/^[A-Za-z0-9]{4,12}$/)

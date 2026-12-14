@@ -5,6 +5,7 @@ import { ACTION_PATHS, BackLink, DemoNotice, MemberAvatar, OutlineLink, PageSkel
 import { formatPhone, mailtoLink, telLink, whatsappLink } from '@/lib/public/links'
 import { getPublicPage, mediaUrl, normalizeSlug, siteUrl } from '@/lib/public/page-data'
 import { ThemeRoot, publishedLayout } from '@/components/public/full-page'
+import { Measure } from '@/components/public/measure'
 
 type Params = Promise<{ entreprise: string; membre: string }>
 
@@ -59,6 +60,7 @@ async function MemberContent({ params }: { params: Params }) {
     <ThemeRoot theme={layout.theme}>
       <main className="mx-auto max-w-md px-4 pb-6 pt-3">
         {org.is_demo && <DemoNotice />}
+        <Measure slug={org.slug} member={member.slug} />
         <BackLink href={`/${org.slug}`}>{org.name}</BackLink>
         <div className="mt-2 flex flex-col items-center gap-1.5 rounded-3xl bg-nuit px-5 py-7 text-center text-white">
           <MemberAvatar photo={mediaUrl(member.photo)} name={name} index={index} size="xl" />

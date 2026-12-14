@@ -52,6 +52,7 @@ export function ShareButton({ title, url }: { title: string; url: string }) {
   return (
     <button
       type="button"
+      data-stat="share"
       onClick={share}
       aria-label={copied ? 'Lien copié' : 'Partager la page'}
       className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-nuit/80 px-3 text-sm font-semibold text-white"

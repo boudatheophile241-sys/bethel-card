@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { FullPage, publishedLayout } from '@/components/public/full-page'
+import { Measure } from '@/components/public/measure'
 import { DemoNotice, OrgLogo, OutlineLink, PublicFooter, Stroke, ACTION_PATHS, VerifiedBadge, WhatsAppButton } from '@/components/public/parts'
 import { formatPhone, telLink, whatsappLink } from '@/lib/public/links'
 import { getPublicPage, mediaUrl, normalizeSlug, siteUrl, type PublicOrgBase } from '@/lib/public/page-data'
@@ -56,8 +57,21 @@ async function CompanyContent({ params }: { params: Params }) {
   const page = await load(params)
   if (!page) notFound()
   if (page.state === 'suspended') return <Suspended name={page.org.name} />
-  if (page.state === 'minimal') return <MinimalPage org={page.org} />
-  return <FullPage page={page} layout={publishedLayout(page)} />
+  // Mesure (étape 5c) : page publique seulement, jamais l'aperçu du Studio.
+  const measure = <Measure slug={page.org.slug} />
+  if (page.state === 'minimal')
+    return (
+      <>
+        <MinimalPage org={page.org} />
+        {measure}
+      </>
+    )
+  return (
+    <>
+      <FullPage page={page} layout={publishedLayout(page)} />
+      {measure}
+    </>
+  )
 }
 
 // ------------------------------------------------------------------ états

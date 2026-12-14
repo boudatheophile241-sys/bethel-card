@@ -66,7 +66,7 @@ select is(
     join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
       and c.relkind in ('r', 'p')
-      and c.relname not in ('email_verifications', 'rate_limits', 'notification_outbox')
+      and c.relname not in ('email_verifications', 'rate_limits', 'notification_outbox', 'analytics_events', 'analytics_seen', 'analytics_daily')
       and not has_table_privilege('authenticated', c.oid, 'SELECT')
   ),
   '{}'::text[],

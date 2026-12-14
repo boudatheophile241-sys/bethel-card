@@ -11,7 +11,7 @@ import { QuoteForm } from './form'
 // que sur cette page, jamais sur la page de l'entreprise (ADR 0008).
 
 type Params = Promise<{ entreprise: string }>
-type Search = Promise<{ service?: string | string[]; via?: string | string[] }>
+type Search = Promise<{ service?: string | string[]; via?: string | string[]; n?: string | string[] }>
 
 export function generateStaticParams() {
   return [{ entreprise: '__modele' }]
@@ -42,6 +42,7 @@ async function Quote({ params, searchParams }: { params: Params; searchParams: S
   const { org } = page
   const search = await searchParams
   const via = one(search.via)
+  const nfc = one(search.n) === '1'
   const services = page.state === 'full' ? page.services.map((s) => ({ id: s.id, title: s.title })) : []
   const preselected = services.find((s) => s.id === one(search.service))?.id
   const accepts = page.state === 'full' && page.accepts_leads === true
@@ -58,7 +59,7 @@ async function Quote({ params, searchParams }: { params: Params; searchParams: S
           <p className="mt-1.5 text-[15px] leading-relaxed text-ardoise">
             Décrivez votre besoin : votre demande est transmise à {org.name}, qui vous répond sur WhatsApp.
           </p>
-          <QuoteForm slug={org.slug} orgName={org.name} services={services} preselected={preselected} via={via} siteKey={siteKey} />
+          <QuoteForm slug={org.slug} orgName={org.name} services={services} preselected={preselected} via={via} nfc={nfc} siteKey={siteKey} />
         </>
       ) : (
         // Formulaire fermé (offre, adresse non confirmée, captcha non configuré) :

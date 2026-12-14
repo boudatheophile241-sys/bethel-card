@@ -40,6 +40,7 @@ export async function submitLead(slugInput: string, _prev: LeadFormState, formDa
     ...values,
     consent: formData.get('consent') ?? undefined,
     via: formData.get('via') ?? undefined,
+    n: formData.get('n') ?? undefined,
   })
   if (!parsed.success) {
     return { message: 'Vérifiez les champs signalés.', errors: fieldErrors(parsed.error), values }
@@ -78,6 +79,7 @@ export async function submitLead(slugInput: string, _prev: LeadFormState, formDa
     p_locality: d.locality ?? null,
     p_message: d.message,
     p_consent: true,
+    p_channel: d.via ? (d.n === '1' ? 'nfc' : 'qr') : null,
   })
   if (error) {
     const code = /^(\w+)/.exec(error.message)?.[1] ?? ''

@@ -21,8 +21,8 @@ declare global {
 
 const initial: LeadFormState = {}
 
-export function QuoteForm(props: { slug: string; orgName: string; services: Service[]; preselected?: string; via?: string; siteKey: string }) {
-  const { slug, orgName, services, preselected, via, siteKey } = props
+export function QuoteForm(props: { slug: string; orgName: string; services: Service[]; preselected?: string; via?: string; nfc?: boolean; siteKey: string }) {
+  const { slug, orgName, services, preselected, via, nfc, siteKey } = props
   const [state, action, pending] = useActionState(submitLead.bind(null, slug), initial)
   const v = state.values ?? {}
   const e = state.errors ?? {}
@@ -32,6 +32,7 @@ export function QuoteForm(props: { slug: string; orgName: string; services: Serv
   return (
     <form action={action} className="mt-4 flex flex-col gap-4" noValidate>
       {via && <input type="hidden" name="via" value={via} />}
+      {via && nfc && <input type="hidden" name="n" value="1" />}
       {state.message && (
         <p role="alert" className="rounded-xl bg-[#FDECEA] px-4 py-3 text-sm font-medium text-[#B42318]">
           {state.message}
