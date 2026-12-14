@@ -7,6 +7,8 @@ import { publicEnv } from '@/lib/env'
 //   - jetons de vérification d'e-mail (email_verifications) ;
 //   - demandes de devis publiques : submit_lead et rate_limit_hit, après le
 //     captcha (src/app/[entreprise]/devis/actions.ts, étape 5a) ;
+//   - envoi des e-mails en attente : claim_notifications et complete_notification
+//     (src/lib/leads/deliver.ts, étape 5b) ;
 // Toute nouvelle utilisation doit être ajoutée à cette liste et justifiée.
 export function createServiceClient() {
   const secret = process.env.SUPABASE_SECRET_KEY

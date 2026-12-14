@@ -21,3 +21,27 @@ Le bouton « Demander un devis » ouvrait seulement WhatsApp : la demande n'éta
 - Le formulaire **ne fonctionne pas sans JavaScript**, contrairement à `routes.md` : Turnstile n'a pas de mode sans script. Sans JavaScript, le visiteur voit un message qui l'oriente vers WhatsApp ou l'appel.
 - Une entreprise dont le propriétaire n'a pas confirmé son adresse ne reçoit aucune demande en ligne. C'est le cas du compte de démonstration AGM Énergie à ce jour.
 - La table `rate_limits` ajoute une écriture par envoi ; à surveiller si le trafic augmente.
+
+## Étape 5b : notifications, suivi, relance
+
+### Décision
+- **Notifications à la réception** : un déclencheur sur `leads` remplit, dans la même transaction que la demande :
+  - `notifications` (espace client), une par gestionnaire, avec le titre et le service seulement, aucune donnée du client ;
+  - `notification_outbox` (e-mails), une ligne par adresse : propriétaire et administrateurs, plus la fiche du responsable du service en Business et plus. Le texte de l'e-mail est construit au moment de l'envoi, à partir de la demande ; une demande effacée n'est plus envoyée.
+- **Envoi** : `claim_notifications` réserve un lot (la tentative suivante est repoussée aussitôt), `complete_notification` le termine. 5 tentatives au plus, délai croissant. Les deux sont réservées à la clé secrète.
+  - Juste après une demande, l'envoi part en arrière-plan (`after`) ;
+  - toutes les heures, la tâche planifiée appelle `/api/taches/notifications` (secret partagé `CRON_SECRET`) pour reprendre ce qui reste.
+- **Canal e-mail** : Resend si `RESEND_API_KEY` existe, avec l'adresse `EMAIL_FROM` (domaine `bethelcard.com` à vérifier). Sans clé : écrit dans le terminal en développement (ligne marquée « ignorée », jamais « envoyée »), refus en production. Texte brut uniquement ; l'objet ne contient jamais de retour à la ligne.
+- **Suivi** (fonctions `set_lead_status`, `add_lead_note`, `assign_lead`, `mark_lead_responded`) : gestionnaires seulement, selon `lead_inbox` :
+  - `full` (Business et plus) : statuts, notes, réattribution (`lead_reassign`), historique ;
+  - `simple` (Starter) : liste et réponse ;
+  - `readonly` (offre expirée) : lecture et export.
+- **Première réponse** : passer un statut au-delà de « Nouveau » ou appuyer sur « Répondre sur WhatsApp » arrête la relance.
+- **Relance à 24 h** (Business et plus) : demande encore « Nouveau », sans réponse, jamais relancée.
+- **Tâche planifiée** `bethel-taches-horaires` (pg_cron, chaque heure à h+5) : relances, effacement en fin de conservation (coordonnées, message, notes et e-mails en attente supprimés ; ligne anonyme gardée), puis appel de l'application si les secrets Vault `bethel_app_url` et `bethel_cron_secret` existent.
+- **Export CSV** : toutes les offres, même expirées ; séparateur « ; » et BOM pour Excel ; cellules commençant par `= + - @` préfixées d'une apostrophe (pas de formule exécutée) ; export journalisé dans `audit_log`.
+
+### Conséquences
+- Tant que Resend n'est pas configuré, la production refuse d'envoyer : les e-mails restent en attente puis échouent après 5 tentatives, et les gestionnaires ne voient les demandes que dans l'espace client.
+- Le responsable d'un service (fiche sans compte en MVP) reçoit l'e-mail, mais le lien « Voir la demande » demande un compte de gestionnaire.
+- Dans l'export, un numéro au format `+226…` apparaît précédé d'une apostrophe : c'est la protection contre les formules.

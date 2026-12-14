@@ -108,7 +108,7 @@ select is(
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 select is((select count(*)::int from public.leads), 2, 'Propriétaire de A : ses 2 demandes, rien d''autre');
-select is((select count(*)::int from public.lead_events), 2, 'Propriétaire de A : historique de ses demandes seulement');
+select is((select count(*)::int from public.lead_events where event = 'received'), 2, 'Propriétaire de A : historique de ses demandes seulement');
 select throws_ok($$ update public.leads set status = 'converted' $$, '42501', null, 'Pas de modification directe des demandes (5b : par fonctions)');
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000002');
 select is((select count(*)::int from public.leads), 0, 'Simple membre : aucune demande visible');

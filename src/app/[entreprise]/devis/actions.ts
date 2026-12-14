@@ -1,6 +1,8 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { after } from 'next/server'
+import { deliverNotifications } from '@/lib/leads/deliver'
 import { leadFormSchema } from '@/lib/leads/schema'
 import { clientIp, rateKey, underLimits } from '@/lib/leads/rate-limit'
 import { verifyCaptcha } from '@/lib/leads/turnstile'
@@ -82,5 +84,8 @@ export async function submitLead(slugInput: string, _prev: LeadFormState, formDa
     return { message: REFUSALS[code] ?? 'Votre demande n’a pas pu être envoyée. Réessayez.', values }
   }
   const result = data as { whatsapp: string | null; service_title: string | null }
+  // Les e-mails partent après la réponse au visiteur ; en cas d'échec, la
+  // tâche planifiée horaire les reprend.
+  after(() => deliverNotifications(20).catch(() => undefined))
   return { sent: { whatsapp: result.whatsapp, serviceTitle: result.service_title, name: d.name } }
 }
