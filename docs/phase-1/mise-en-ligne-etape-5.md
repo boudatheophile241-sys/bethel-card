@@ -18,6 +18,20 @@ Site : **https://bethel-card.vercel.app**, base Supabase « bethel card dev ». 
 - Les **statistiques** commencent à se remplir dès la mise en ligne (page Statistiques de l'espace client).
 - La **boîte de réception** et l'export apparaissent dans l'espace client (vides tant qu'aucune demande n'arrive).
 
+## Mise en ligne faite le 2026-12-14
+
+Branche `etape-2-page-publique` avancée à l'étape 5 (commit `14eda1c`), déployée par Vercel. Vérifié en ligne :
+- page AGM, fiche de Moussa Ouédraogo, vCard : 200 ; adresse inconnue : 404 ;
+- `/c/TESTB3` et `/c/TESTB3?n=1` : redirection 307 avec le support ;
+- formulaire fermé (adresse AGM non confirmée) : WhatsApp et Appel ; boutons de devis vers WhatsApp ;
+- page publique : aucun domaine tiers (seulement le site et `wa.me`) ;
+- espace client : renvoi vers la connexion sans compte ;
+- `/api/taches/notifications` : 401 sans secret ou avec un faux secret ;
+- navigateur réel, via `/c/TESTB3?n=1` : 1 consultation NFC et 1 clic WhatsApp rattachés à la carte, adresse nettoyée ; agents WhatsApp et Facebook : rien de compté ;
+- mesures de ces vérifications supprimées ensuite.
+
+Reste : les secrets de l'étape 1a (la tâche horaire n'appelle pas encore le site), l'e-mail réel (1b), le scénario B, la fusion dans `main`.
+
 ## 1. Ce que tu fais (comptes et clés : toi seul)
 
 Ne colle aucune de ces valeurs dans la conversation.
