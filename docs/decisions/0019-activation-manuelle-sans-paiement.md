@@ -22,3 +22,13 @@ Le cadrage prévoyait que le client déclare dans l'application un paiement Oran
 - Le délai entre paiement et activation dépend de l'équipe : à surveiller pendant le pilote.
 - Le rapprochement des encaissements (relevés Orange Money, Moov Money, banque) se fait hors de l'application.
 - Les tables `payments` et `invoices` du cadrage ne sont pas créées. Un agrégateur de paiement reste possible plus tard ; il ferait l'objet d'une nouvelle décision.
+
+## Mise en œuvre (étape 6a, 2026-12-15)
+- Migration `20261215000100_abonnements.sql` : `subscription_grants` (historique, lisible par l'équipe seulement), `subscription_quote`, `grant_subscription`, `revoke_subscription_grant`, `admin_list_organizations`, `admin_organization`, `get_my_subscription`, mise à jour horaire des états (`refresh_subscription_statuses`).
+- **Deux temps dans la console** : l'agent voit d'abord la nature (nouvelle période, prolongation, montée en gamme), les dates et le montant indicatif, puis confirme avec le moyen, le montant encaissé, la référence et le motif. La confirmation porte l'échéance affichée : si la situation a changé (double clic, autre agent), la base refuse.
+- **Règles** : même offre → prolongation à partir de l'échéance (même pendant les 7 jours de grâce) ; offre plus chère → immédiate, valeur des jours restants déduite (prix mensuel × 12 / 365 ou prix annuel / 365, par jour) ; offre moins chère → refusée tant que la période payée court ; essai ou version minimale → nouvelle période dès maintenant.
+- **Annulation** : seulement la dernière activation d'une entreprise ; l'abonnement revient à son état d'avant, la ligne reste avec son motif.
+- **Rôles** : activer et annuler, `operations` et `super_admin` avec double authentification ; lire la liste et les fiches, toute l'équipe ; le client lit son offre, son échéance et l'historique (sans montant, moyen, référence, note ni agent).
+- **Page publique** : mise à jour immédiate après une activation ou une annulation (étiquette de cache de l'entreprise).
+- **Rappel avant échéance** : bandeau dans « Abonnement » à 7 jours de la fin d'accès. Le rappel par e-mail viendra avec l'envoi réel des e-mails.
+- Variable `BETHEL_WHATSAPP` (facultative) : bouton « Écrire à Bethel Digital » dans « Abonnement ».

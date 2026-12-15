@@ -3,8 +3,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Logo } from '@/components/ui'
 
-// Administration Bethel Digital. Étape 3b : création des lots de supports
-// seulement ; la console complète arrive à l'étape 6.
+// Administration Bethel Digital : entreprises et offres (étape 6a),
+// lots de supports (étape 3b). La suite de la console arrive en 6b et 6c.
 export const metadata: Metadata = { title: 'Administration', robots: { index: false, follow: false } }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -22,6 +22,16 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             Mon espace
           </Link>
         </div>
+        <nav aria-label="Console" className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-4">
+          {[
+            ['/admin/entreprises', 'Entreprises'],
+            ['/admin/supports', 'Supports'],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap px-3 text-sm font-semibold text-white/80 hover:text-white">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
     </div>

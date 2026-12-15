@@ -114,3 +114,9 @@ Un client paie Bethel Digital en dehors de l'application ; l'agent active ou pro
 - **Revenus suivis à la main** : le montant noté par l'agent n'est pas contrôlé par un fournisseur de paiement ; le rapprochement avec les relevés Orange Money, Moov Money et bancaires reste à faire hors de l'application.
 - **Erreur d'activation** (mauvaise entreprise, mauvaise offre) : confirmation qui affiche le nom de l'entreprise et la nouvelle échéance ; annulation journalisée.
 - **Charge de modération** : faible au pilote ; la détection automatique ne bloque rien, elle signale à l'équipe.
+
+## Avancement
+
+| Partie | État | Vérifications |
+|---|---|---|
+| 6a. Abonnements (activation manuelle) | fait ; essai navigateur de la console à faire avec le fondateur (connexion avec double authentification) | Base : 18 fichiers au vert sur Supabase (dont 40 assertions pour les abonnements : rôles, double authentification, aperçu et prorata chiffrés, prolongation, montée en gamme, descente refusée, double envoi refusé, annulation, états, lecture client). 114 tests unitaires. Pages console et abonnement protégées (renvoi vers la connexion). Fonctions de la console essayées sur les données de développement, sans rien modifier. Voir ADR 0019. |

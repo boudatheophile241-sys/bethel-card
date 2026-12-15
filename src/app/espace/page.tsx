@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { Alert } from '@/components/ui'
 import { requireCurrentMembership, requireUser } from '@/lib/auth/guards'
 import { siteUrl } from '@/lib/public/page-data'
 import { createClient } from '@/lib/supabase/server'
+import { PLAN_NAMES } from '@/lib/subscriptions/labels'
 import { ResendVerification } from './resend'
 
 export const metadata: Metadata = { title: 'Mon espace', robots: { index: false } }
@@ -60,8 +62,11 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
               {subscription
                 ? subscription.status === 'trialing' && subscription.trial_ends_at
                   ? `Essai Business jusqu'au ${dateFormat.format(new Date(subscription.trial_ends_at))}`
-                  : `${subscription.plan_code} jusqu'au ${dateFormat.format(new Date(subscription.current_period_end))}`
-                : 'Version minimale'}
+                  : `${PLAN_NAMES[subscription.plan_code] ?? subscription.plan_code} jusqu'au ${dateFormat.format(new Date(subscription.current_period_end))}`
+                : 'Version minimale'}{' '}
+              <Link href="/espace/abonnement" className="text-sm font-semibold text-vert-profond underline-offset-4 hover:underline">
+                Détails
+              </Link>
             </dd>
           </div>
         </dl>

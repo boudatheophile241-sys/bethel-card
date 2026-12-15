@@ -38,7 +38,7 @@ const FAQ = [
     'Que se passe-t-il si je change de numéro ou de service ?',
     'Vous modifiez votre page depuis votre espace. L’adresse reste la même : vos supports imprimés mènent toujours à la bonne version.',
   ],
-  ['Comment se passe le paiement ?', 'Par Orange Money, Moov Money ou virement. Bethel Digital valide votre paiement et active votre offre.'],
+  ['Comment se passe le paiement ?', 'Directement auprès de Bethel Digital, par Orange Money, Moov Money, virement ou espèces. Votre offre est activée dès réception du paiement.'],
   [
     'Et si mon abonnement expire ?',
     'Votre page reste en ligne en version minimale : nom, téléphone, WhatsApp et enregistrement du contact. Le reste est masqué, jamais supprimé, et réapparaît au renouvellement.',

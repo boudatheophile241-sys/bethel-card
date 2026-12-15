@@ -44,7 +44,7 @@ export async function verifyTotp(_prev: VerifyState, formData: FormData): Promis
   const supabase = await createClient()
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factorId.data, code: code.data })
   if (error) return { message: 'Code incorrect ou expiré. Saisissez le code affiché en ce moment.' }
-  redirect('/admin/supports')
+  redirect('/admin/entreprises')
 }
 
 const batchSchema = z.object({
