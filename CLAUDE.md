@@ -34,7 +34,7 @@ Concurrent local à connaître : Cartelum (Oracleum), positionné sur la carte d
 | Devise | Franc CFA (XOF), format « 10 000 FCFA ». |
 | Offres | **Starter 3 000**, **Business 10 000**, **Enterprise 20 000** FCFA / mois. −20 % en annuel. Essai gratuit de 14 jours (à confirmer). |
 | Expiration | La page passe en **version minimale** (nom, téléphone, WhatsApp, enregistrer le contact). Le contenu premium est **masqué, jamais supprimé**, et réapparaît au renouvellement. |
-| Paiement MVP | Orange Money, Moov Money ou virement, **validés manuellement** par l'admin Bethel Digital, avec activation immédiate. Un agrégateur viendra ensuite, derrière une couche « fournisseur de paiement ». Ne jamais présenter une simulation comme un paiement réel. |
+| Paiement MVP | **L'application ne reçoit aucun paiement** (décision du 2026-12-15, ADR 0019). Bethel Digital encaisse en dehors (Orange Money, Moov Money, virement, espèces), puis l'admin **active ou prolonge l'offre** de l'entreprise dans la console, en notant le montant et le moyen pour le suivi. Le client voit son offre et son échéance, sans page de paiement. Un agrégateur pourra venir plus tard, derrière une couche « fournisseur de paiement ». Ne jamais présenter une simulation comme un paiement réel. |
 | Adresses | `bethelcard.com/{entreprise}`, `bethelcard.com/{entreprise}/{membre}`, `bethelcard.com/c/{code}` (adresse permanente des supports). |
 | Redirection support | Côté serveur, en **302/307, jamais 301**. Vérifier l'état du support (actif, désactivé, non attribué → page d'activation, transféré). |
 | Équipe MVP | Fiches de collaborateurs gérées par l'administrateur de l'entreprise, sans compte individuel. Comptes collaborateurs en phase 2, avec un modèle de données prêt dès maintenant. |
@@ -125,7 +125,7 @@ Entités principales :
 | 3. Supports | Codes, QR SVG, `/c/{code}`, activation, désactivation, transfert, historique | Changement de destination validé sur une vraie carte NFC |
 | 4. Studio v1 | Blocs essentiels, thèmes, ordre, masquage, aperçu, brouillon et publication | Un non-technicien crée une belle page sans aide |
 | 5. Demandes et statistiques de base | Formulaire avec captcha, relais WhatsApp et e-mail, statuts, notes | Chiffres conformes à des tests contrôlés |
-| 6. Console admin | Entreprises, validation manuelle des paiements, modération graduée, audit | Pilote avec 5 à 10 clients réels (secteur forage, solaire, BTP en priorité) |
+| 6. Console admin | Entreprises, activation manuelle des offres, modération graduée, audit | Pilote avec 5 à 10 clients réels (secteur forage, solaire, BTP en priorité) |
 
 **Phase 2 :**
 - comptes collaborateurs ;

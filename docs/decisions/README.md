@@ -13,7 +13,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0007](0007-confidentialite-des-demandes.md) | Confidentialité des demandes et mode support | Acceptée | 2026-12-12 |
 | [0008](0008-securite-formulaires-et-comptes.md) | Captcha, limitation de débit, double authentification | Acceptée | 2026-12-12 |
 | [0009](0009-adresses-et-confirmation.md) | Adresses, domaines, confirmation de l'e-mail, vitrine | Acceptée | 2026-12-12 |
-| [0010](0010-paiement-manuel-et-essai.md) | Paiement manuel, essai gratuit, montée en gamme | Acceptée | 2026-12-12 |
+| [0010](0010-paiement-manuel-et-essai.md) | Paiement manuel, essai gratuit, montée en gamme | Acceptée (paiement remplacé par 0019) | 2026-12-12 |
 | [0011](0011-outillage-et-base-de-test.md) | Outillage et base de données de test | Acceptée | 2026-12-12 |
 | [0012](0012-verification-email-maison.md) | Vérification de l'adresse e-mail par nos propres jetons | Acceptée | 2026-12-12 |
 | [0013](0013-contenu-images-quotas.md) | Contenu de la page : images, quotas et produits | Acceptée | 2026-12-12 |
@@ -22,6 +22,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0016](0016-studio-mise-en-oeuvre.md) | Studio : mise en œuvre (étapes 4a, 4b et 4c) | Acceptée | 2026-12-13 |
 | [0017](0017-demandes-mise-en-oeuvre.md) | Demandes de devis : mise en œuvre (étapes 5a et 5b) | Acceptée | 2026-12-14 |
 | [0018](0018-statistiques-mise-en-oeuvre.md) | Statistiques : mise en œuvre (étape 5c) | Acceptée | 2026-12-14 |
+| [0019](0019-activation-manuelle-sans-paiement.md) | Aucun paiement dans l'application : activation manuelle des offres | Acceptée | 2026-12-15 |
 
 ## Modèle
 

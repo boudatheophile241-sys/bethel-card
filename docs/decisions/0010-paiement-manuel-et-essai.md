@@ -1,7 +1,7 @@
 # ADR 0010 — Paiement manuel, essai gratuit, montée en gamme
 
 - Date : 2026-12-12
-- Statut : Acceptée
+- Statut : Acceptée ; partie « paiement » remplacée par l'ADR 0019 (2026-12-15)
 - Questions de phase 0 : Q 1, Q 5 (prorata), Q 22
 
 ## Contexte
