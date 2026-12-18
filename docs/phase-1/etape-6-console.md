@@ -96,7 +96,7 @@ Les points 2 à 5 sont remplacés par la décision du 2026-12-15 (voir plus bas)
 - `src/lib/moderation/` (détection des liens suspects, testée) ;
 - `src/app/espace/abonnement/…`, `src/app/[entreprise]/signaler/…`, `src/app/espace/parametres/…` (mode support, badge) ;
 - `src/app/admin/…` : navigation, vue générale, entreprises et offres, modération, vérifications, journal, demandes, statistiques, équipe ;
-- `docs/decisions/0019-activation-manuelle-sans-paiement.md` (fait), `0020-…` (modération et mode support).
+- `docs/decisions/0019-activation-manuelle-sans-paiement.md` (fait), `0021-…` (modération et mode support).
 
 ## Tests à faire
 

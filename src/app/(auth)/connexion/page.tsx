@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Alert, AuthShell } from '@/components/ui'
 import { safeNextPath } from '@/lib/auth/next-path'
+import { RecoveryForward } from '@/components/recovery-forward'
 import { SignInForm } from '../forms'
 
 export const metadata: Metadata = { title: 'Connexion', robots: { index: false } }
@@ -28,6 +29,7 @@ export default function Page({ searchParams }: { searchParams: Search }) {
   return (
     <AuthShell title="Connexion" subtitle="Accédez à l'espace de votre entreprise.">
       <div className="flex flex-col gap-4">
+        <RecoveryForward />
         <Suspense fallback={<SignInForm />}>
           <Form searchParams={searchParams} />
         </Suspense>
