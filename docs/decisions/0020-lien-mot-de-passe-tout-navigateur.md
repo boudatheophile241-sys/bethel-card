@@ -18,3 +18,6 @@ Le fondateur recevait le lien de réinitialisation mais, en moins d'une minute, 
 - Le lien marche dans tout navigateur ; il reste à usage unique et valable une heure (règles de Supabase).
 - La session de récupération passe par l'adresse « # » : elle n'apparaît ni dans les journaux des serveurs ni dans l'historique (effacée à l'ouverture).
 - `/auth/callback` reste pour les autres retours de Supabase.
+
+## Vérification
+- 2026-12-18 : essai réel du fondateur sur iPhone (lien ouvert depuis l'application Gmail) réussi sur le site de test.
