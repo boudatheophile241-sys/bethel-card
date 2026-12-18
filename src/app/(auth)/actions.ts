@@ -1,6 +1,8 @@
 'use server'
 
+import { createClient as createBareClient } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
+import { z } from 'zod'
 import { safeNextPath } from '@/lib/auth/next-path'
 import { sendVerificationEmail } from '@/lib/email-verification'
 import { publicEnv } from '@/lib/env'
@@ -84,14 +86,41 @@ export async function forgotPassword(_prev: FormState, formData: FormData): Prom
   const parsed = forgotPasswordSchema.safeParse(values)
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values }
 
-  const supabase = await createClient()
+  // Lien autonome (flux « implicite ») : il s'ouvre dans n'importe quel
+  // navigateur, y compris celui de l'application Gmail. Le flux par défaut
+  // exigeait le navigateur qui avait fait la demande.
+  const env = publicEnv()
+  const supabase = createBareClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { flowType: 'implicit', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/reinitialiser-mot-de-passe`,
+    redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/reinitialiser-mot-de-passe`,
   })
   // Réponse identique que le compte existe ou non (pas d'énumération des comptes).
   return {
     success: 'Si un compte existe avec cette adresse, vous allez recevoir un lien pour choisir un nouveau mot de passe.',
   }
+}
+
+// ------------------------------------------- Ouverture du lien de récupération
+const recoverySchema = z.object({
+  accessToken: z.string().max(4096).regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/),
+  refreshToken: z.string().regex(/^[A-Za-z0-9_-]{8,512}$/),
+})
+
+/**
+ * Reçoit la session lue dans le lien par la page (partie « # ») et la place
+ * dans les cookies du site. Supabase vérifie la session avant de l'accepter.
+ */
+export async function openRecoverySession(input: { accessToken: string; refreshToken: string }): Promise<{ ok: boolean }> {
+  const parsed = recoverySchema.safeParse(input)
+  if (!parsed.success) return { ok: false }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.setSession({
+    access_token: parsed.data.accessToken,
+    refresh_token: parsed.data.refreshToken,
+  })
+  return { ok: !error }
 }
 
 // -------------------------------------------------- Nouveau mot de passe

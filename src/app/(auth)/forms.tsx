@@ -1,8 +1,9 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { Alert, Field, PrimaryButton, TextLink } from '@/components/ui'
-import { forgotPassword, resetPassword, signIn, signUp, type FormState } from './actions'
+import { parseRecoveryHash } from '@/lib/auth/recovery'
+import { forgotPassword, openRecoverySession, resetPassword, signIn, signUp, type FormState } from './actions'
 
 const initial: FormState = {}
 
@@ -70,6 +71,48 @@ export function ForgotPasswordForm() {
       </p>
     </form>
   )
+}
+
+type RecoveryStatus = 'ready' | 'expired' | 'failed'
+// Une seule lecture du lien par chargement de page : l'adresse est nettoyée
+// juste après, et React peut monter le composant deux fois.
+let recoveryCheck: Promise<RecoveryStatus> | null = null
+
+async function checkRecoveryLink(): Promise<RecoveryStatus> {
+  const link = parseRecoveryHash(window.location.hash)
+  // La session ne doit pas rester dans l'adresse (historique, partage).
+  if (window.location.hash) history.replaceState(history.state, '', window.location.pathname)
+  if (link.kind === 'none') return 'ready'
+  if (link.kind === 'error') return 'expired'
+  const r = await openRecoverySession({ accessToken: link.accessToken, refreshToken: link.refreshToken })
+  return r.ok ? 'ready' : 'failed'
+}
+
+/**
+ * Page du nouveau mot de passe : lit le lien reçu par e-mail (partie « # »),
+ * l'efface de l'adresse, puis ouvre la session de récupération.
+ */
+export function RecoveryGate() {
+  const [status, setStatus] = useState<'checking' | RecoveryStatus>('checking')
+  useEffect(() => {
+    recoveryCheck ??= checkRecoveryLink()
+    recoveryCheck.then(setStatus).catch(() => setStatus('failed'))
+  }, [])
+
+  if (status === 'checking') return <p className="text-[15px] text-ardoise">Vérification du lien…</p>
+  if (status !== 'ready') {
+    return (
+      <div className="flex flex-col gap-4">
+        <Alert>
+          {status === 'expired'
+            ? 'Ce lien a déjà servi ou a expiré (il reste valable une heure). Demandez-en un nouveau.'
+            : 'Ce lien n’a pas pu être vérifié. Demandez-en un nouveau.'}
+        </Alert>
+        <TextLink href="/mot-de-passe-oublie">Recevoir un nouveau lien</TextLink>
+      </div>
+    )
+  }
+  return <ResetPasswordForm />
 }
 
 export function ResetPasswordForm() {

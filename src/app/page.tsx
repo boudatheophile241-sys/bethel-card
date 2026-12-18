@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Logo } from '@/components/ui'
 import { ACTION_PATHS, Stroke } from '@/components/public/parts'
+import { RecoveryForward } from '@/components/recovery-forward'
 
 // Vitrine de Bethel Card (maquette « Accueil »). Page statique, sans script.
 // Règle : ne présenter comme disponible que ce qui fonctionne réellement ;
@@ -53,6 +54,7 @@ function Check({ className = 'text-vert' }: { className?: string }) {
 export default function Home() {
   return (
     <div className="bg-white text-encre">
+      <RecoveryForward />
       <header className="border-b border-bordure">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
           <Link href="/" aria-label="Bethel Card, accueil" className="flex min-h-11 items-center">
