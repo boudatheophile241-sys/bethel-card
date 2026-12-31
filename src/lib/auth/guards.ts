@@ -13,6 +13,8 @@ export type CurrentUser = {
   aal: 'aal1' | 'aal2'
 }
 
+export type StaffRole = 'super_admin' | 'operations' | 'moderator' | 'support'
+
 export type OrgRole = 'owner' | 'admin' | 'editor' | 'member'
 
 export type Membership = {
@@ -90,11 +92,11 @@ export async function requireOrgRole(roles: OrgRole[]): Promise<Membership> {
 }
 
 /** Le staff Bethel Digital doit avoir activé la double authentification (ADR 0008). */
-export async function requireStaff(): Promise<CurrentUser> {
+export async function requireStaff(): Promise<CurrentUser & { role: StaffRole }> {
   const user = await requireUser()
   if (user.aal !== 'aal2') redirect('/admin/double-authentification')
   const supabase = await createClient()
   const { data } = await supabase.from('staff_members').select('role').eq('user_id', user.id).maybeSingle()
   if (!data) redirect('/espace')
-  return user
+  return { ...user, role: data.role as StaffRole }
 }

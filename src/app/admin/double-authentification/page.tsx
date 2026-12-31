@@ -9,7 +9,7 @@ import { EnrollTotp, VerifyTotpForm } from '../forms'
 
 async function Content() {
   const user = await requireUser()
-  if (user.aal === 'aal2') redirect('/admin/supports')
+  if (user.aal === 'aal2') redirect('/admin')
 
   const supabase = await createClient()
   const { data } = await supabase.auth.mfa.listFactors()

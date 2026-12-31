@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { Bars, DayChart, Figure } from '@/components/stats'
 import { requireOrgRole } from '@/lib/auth/guards'
 import { createClient } from '@/lib/supabase/server'
 import { formatSupportCode } from '@/lib/supports/code'
@@ -41,35 +42,6 @@ const BUTTONS: [string, string][] = [
 const nf = new Intl.NumberFormat('fr-FR')
 type Search = Promise<{ jours?: string | string[] }>
 
-function Figure({ label, value, hint }: { label: string; value: number; hint: string }) {
-  return (
-    <div className="flex flex-col-reverse gap-0.5 rounded-2xl border border-bordure bg-white p-4">
-      <dt className="text-[13px] leading-snug text-ardoise">
-        <span className="font-semibold text-encre">{label}</span>
-        <span className="block">{hint}</span>
-      </dt>
-      <dd className="font-titre text-3xl font-semibold text-vert-profond">{nf.format(value)}</dd>
-    </div>
-  )
-}
-
-function Bars({ rows }: { rows: [string, number][] }) {
-  const max = Math.max(1, ...rows.map(([, n]) => n))
-  return (
-    <ul className="flex flex-col gap-2">
-      {rows.map(([label, n]) => (
-        <li key={label} className="grid grid-cols-[minmax(0,10rem)_1fr_3rem] items-center gap-2 text-sm">
-          <span className="truncate">{label}</span>
-          <span className="h-2.5 rounded-full bg-brume" aria-hidden="true">
-            <span className="block h-2.5 rounded-full bg-vert" style={{ width: `${(n / max) * 100}%` }} />
-          </span>
-          <span className="text-right font-semibold tabular-nums">{nf.format(n)}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 async function Statistics({ searchParams }: { searchParams: Search }) {
   const membership = await requireOrgRole(['owner', 'admin'])
   const raw = Number((await searchParams).jours)
@@ -79,7 +51,6 @@ async function Statistics({ searchParams }: { searchParams: Search }) {
   if (error || !data) return <p className="text-[15px] text-ardoise">Les statistiques sont momentanément indisponibles.</p>
   const s = data as Stats
   const detailed = s.level === 'detailed' || s.level === 'team'
-  const maxDay = Math.max(1, ...s.by_day.map((d) => d.views))
 
   const chip = (on: boolean) =>
     `flex h-11 shrink-0 items-center rounded-full border-[1.5px] px-3.5 text-[13px] whitespace-nowrap ${
@@ -116,17 +87,10 @@ async function Statistics({ searchParams }: { searchParams: Search }) {
         <h2 id="jours-titre" className="font-titre text-lg font-semibold">
           Consultations par jour
         </h2>
-        <div className="flex h-28 items-end gap-px rounded-2xl border border-bordure bg-white p-3" role="img"
-          aria-label={`Consultations par jour sur ${s.days} jours, maximum ${nf.format(maxDay)} en une journée`}>
-          {s.by_day.map((d) => (
-            <span
-              key={d.day}
-              title={`${new Date(`${d.day}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} : ${d.views} consultation(s), ${d.leads} demande(s)`}
-              className="min-w-0 flex-1 rounded-t-sm bg-vert"
-              style={{ height: `${Math.max(d.views > 0 ? 4 : 0, (d.views / maxDay) * 100)}%` }}
-            />
-          ))}
-        </div>
+        <DayChart
+          label={`Consultations par jour sur ${s.days} jours`}
+          days={s.by_day.map((d) => ({ day: d.day, count: d.views, title: `${d.views} consultation(s), ${d.leads} demande(s)` }))}
+        />
       </section>
 
       {detailed ? (

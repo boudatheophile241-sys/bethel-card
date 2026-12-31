@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { Alert } from '@/components/ui'
 import { requireCurrentMembership, requireUser } from '@/lib/auth/guards'
+import { formatTime } from '@/lib/content/dates'
 import { siteUrl } from '@/lib/public/page-data'
 import { createClient } from '@/lib/supabase/server'
 import { PLAN_NAMES } from '@/lib/subscriptions/labels'
@@ -20,7 +21,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
   const { email } = await searchParams
   const supabase = await createClient()
 
-  const [{ data: account }, { data: trust }, { data: subscription }] = await Promise.all([
+  const [{ data: account }, { data: trust }, { data: subscription }, { data: access }] = await Promise.all([
     supabase.from('user_accounts').select('first_name, email_verified_at').eq('id', user.id).maybeSingle(),
     supabase.rpc('get_my_trust', { p_org: membership.organizationId }),
     supabase
@@ -29,9 +30,12 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
       .eq('organization_id', membership.organizationId)
       .in('status', ['trialing', 'active', 'past_due'])
       .maybeSingle(),
+    // Refusé (donc vide) pour un éditeur ou un simple membre.
+    supabase.rpc('get_my_support_access', { p_org: membership.organizationId }),
   ])
 
   const org = membership.organization
+  const openAccess = (access as { open?: { expires_at: string } | null } | null)?.open
   const verified = Boolean(account?.email_verified_at)
   const measures = ((trust as { actions?: { reverted_at: string | null }[] } | null)?.actions ?? []).filter((a) => !a.reverted_at)
 
@@ -51,6 +55,15 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
           Bethel Digital a pris une décision concernant votre page.{' '}
           <Link href="/espace/verification" className="underline underline-offset-4">
             Lire le motif
+          </Link>
+        </Alert>
+      ) : null}
+
+      {openAccess ? (
+        <Alert tone="info">
+          Bethel Digital peut lire vos demandes jusqu’à {formatTime(openAccess.expires_at)}.{' '}
+          <Link href="/espace/assistance" className="underline underline-offset-4">
+            Voir ou fermer l’accès
           </Link>
         </Alert>
       ) : null}

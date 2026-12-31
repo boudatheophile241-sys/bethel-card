@@ -73,6 +73,14 @@ async function Fiche({ params, searchParams }: { params: Promise<{ id: string }>
           <a href={`/${d.org.slug}`} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
             /{d.org.slug}
           </a>
+          {user.role === 'super_admin' ? (
+            <>
+              {' · '}
+              <Link href={`/admin/journal?entreprise=${d.org.id}`} className="font-semibold text-vert-profond underline-offset-4 hover:underline">
+                Journal
+              </Link>
+            </>
+          ) : null}
           {d.org.city ? ` · ${d.org.city}` : ''}
           {d.org.sector ? ` · ${d.org.sector}` : ''}
           {d.org.status === 'suspended' ? ' · suspendue' : d.org.status === 'deleted' ? ' · supprimée' : ''}
