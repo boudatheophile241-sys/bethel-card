@@ -39,10 +39,16 @@ export function EnrollTotp() {
     <div className="flex flex-col gap-4">
       <p className="text-[15px] text-ardoise">Dans l’application, ajoutez un compte en scannant ce QR code :</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- QR fourni par Supabase sous forme de données */}
-      <img src={state.qr} alt="QR code à scanner avec l’application d’authentification" width={200} height={200} className="self-center rounded-xl border border-bordure bg-white p-2" />
-      <p className="text-sm text-ardoise">
-        Impossible de scanner ? Saisissez cette clé : <span className="break-all font-mono font-semibold text-encre">{state.secret}</span>
-      </p>
+      <img src={state.qr} alt="QR code à scanner avec l’application d’authentification" width={320} height={320} className="h-auto w-full max-w-80 self-center rounded-xl border border-bordure bg-white p-4" />
+      <div className="flex flex-col gap-2 text-sm text-ardoise">
+        <p>
+          Impossible de scanner ? Dans l’application, choisissez « Saisir une clé de configuration », puis recopiez cette
+          clé (type : basée sur l’heure) :
+        </p>
+        <p className="rounded-xl bg-neige p-3 text-center font-mono text-lg font-semibold text-encre">
+          {state.secret?.match(/.{1,4}/g)?.join(' ')}
+        </p>
+      </div>
       <VerifyTotpForm factorId={state.factorId} />
     </div>
   )

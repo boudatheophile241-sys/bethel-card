@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = extensions, public;
 
-select plan(40);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'proprietaire-a@test.local'),
@@ -46,10 +46,18 @@ language sql as $$
 $$;
 create function pg_temp.q(p_org uuid, p_plan text, p_period text, p_count int) returns jsonb
 language sql as $$ select public.subscription_quote(p_org, p_plan, p_period::public.billing_period, p_count) $$;
-create function pg_temp.grant(p_org uuid, p_plan text, p_period text, p_count int) returns jsonb
+-- Confirmation d'un aperçu affiché il y a p_age : now() est figé dans une
+-- transaction, le temps écoulé est donc simulé en reculant le début affiché
+-- (une prolongation part de l'échéance, elle ne bouge pas).
+create function pg_temp.grant_after(p_org uuid, p_plan text, p_period text, p_count int, p_age interval) returns jsonb
 language sql as $$
   select public.grant_subscription(p_org, p_plan, p_period::public.billing_period, p_count, 'orange_money', null, 'OM-123', 'Paiement reçu',
-    (pg_temp.q(p_org, p_plan, p_period, p_count) ->> 'ends_at')::timestamptz)
+    q ->> 'kind', (q ->> 'starts_at')::timestamptz - case when q ->> 'kind' = 'extension' then interval '0' else p_age end, (q ->> 'current_id')::uuid)
+    from (select pg_temp.q(p_org, p_plan, p_period, p_count) as q) x
+$$;
+create function pg_temp.grant(p_org uuid, p_plan text, p_period text, p_count int) returns jsonb
+language sql as $$
+  select pg_temp.grant_after(p_org, p_plan, p_period, p_count, interval '0')
 $$;
 
 -- -------------------------------------------------------------------- droits
@@ -100,7 +108,13 @@ select throws_ok($$ select pg_temp.q('0a000000-0000-0000-0000-00000000000a', 'bu
   'P0001', 'invalid_period', 'Période d''essai impossible à activer');
 
 -- ------------------------------------------------------------- activations
-select is(pg_temp.grant('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1) ->> 'kind', 'new', 'A : activation après l''essai');
+select throws_ok($$ select pg_temp.grant_after('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1, interval '2 hours') $$,
+  'P0001', 'stale_preview', 'Aperçu affiché il y a plus d''une heure : refus');
+select throws_ok($$ select public.grant_subscription('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1, 'cash', null, null, 'Renvoi', null, now(), null) $$,
+  'P0001', 'stale_preview', 'Sans aperçu : refus');
+select is(pg_temp.grant_after('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1, interval '5 minutes') ->> 'kind', 'new', 'A : activation confirmée 5 minutes après l''aperçu');
+select throws_ok($$ select public.grant_subscription('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1, 'cash', null, null, 'Renvoi', 'new', now() - interval '5 minutes', null) $$,
+  'P0001', 'stale_preview', 'Double envoi d''une première activation : refus');
 select is(
   (select array_agg(billing_period::text || ':' || status::text order by current_period_start) from public.subscriptions
     where organization_id = '0a000000-0000-0000-0000-00000000000a'),
@@ -111,14 +125,19 @@ select is(
   now() + interval '3 months', 'A : échéance repoussée de deux mois après la première');
 select throws_ok(
   $$ select public.grant_subscription('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1, 'cash', 10000, null, 'Double clic',
-       now() + interval '3 months') $$,
+       'extension', now() + interval '1 month',
+       (pg_temp.q('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1) ->> 'current_id')::uuid) $$,
   'P0001', 'stale_preview', 'Double envoi : l''échéance attendue ne correspond plus, refus');
 select throws_ok(
   $$ select public.grant_subscription('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1, 'cash', 10000, null, '  ',
-       (pg_temp.q('0a000000-0000-0000-0000-00000000000a', 'business', 'monthly', 1) ->> 'ends_at')::timestamptz) $$,
+       'extension', now(), null) $$,
   'P0001', 'invalid_note', 'Motif obligatoire');
 
-select is(pg_temp.grant('0b000000-0000-0000-0000-00000000000b', 'enterprise', 'monthly', 1) ->> 'kind', 'upgrade', 'B : montée en gamme');
+select throws_ok($$ select public.grant_subscription('0b000000-0000-0000-0000-00000000000b', 'enterprise', 'monthly', 1, 'cash', null, null, 'Renvoi', 'upgrade', now(), '0b000000-0000-0000-0000-0000000000ff') $$,
+  'P0001', 'stale_preview', 'Abonnement remplacé par un autre agent depuis l''aperçu : refus');
+select is(pg_temp.grant_after('0b000000-0000-0000-0000-00000000000b', 'enterprise', 'monthly', 1, interval '5 minutes') ->> 'kind', 'upgrade', 'B : montée en gamme confirmée 5 minutes après l''aperçu');
+select throws_ok($$ select public.grant_subscription('0b000000-0000-0000-0000-00000000000b', 'enterprise', 'monthly', 1, 'cash', null, null, 'Renvoi', 'upgrade', now() - interval '5 minutes', null) $$,
+  'P0001', 'stale_preview', 'Double envoi d''une montée en gamme : refus');
 select is(
   (select jsonb_build_object('offre', plan_code, 'debut', current_period_start = now()) from public.subscriptions
     where organization_id = '0b000000-0000-0000-0000-00000000000b' and status = 'active'),

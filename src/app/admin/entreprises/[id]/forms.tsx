@@ -57,7 +57,9 @@ export function GrantForm({ org, orgName, plans }: { org: string; orgName: strin
       <input type="hidden" name="plan" value={q.plan_code} />
       <input type="hidden" name="period" value={q.billing_period} />
       <input type="hidden" name="count" value={q.period_count} />
-      <input type="hidden" name="expected" value={q.ends_at} />
+      <input type="hidden" name="expected_kind" value={q.kind} />
+      <input type="hidden" name="expected_start" value={q.starts_at} />
+      <input type="hidden" name="expected_current" value={q.current_id ?? ''} />
       <input type="hidden" name="quote" value={JSON.stringify(q)} />
       {state.message ? <Alert>{state.message}</Alert> : null}
 
@@ -105,7 +107,7 @@ export function GrantForm({ org, orgName, plans }: { org: string; orgName: strin
             </option>
           ))}
         </SelectField>
-        <Field label="Montant encaissé (FCFA, facultatif)" name="amount" inputMode="numeric" defaultValue={String(q.amount)} error={state.errors?.amount} />
+        <Field label="Montant encaissé (FCFA, facultatif)" name="amount" inputMode="numeric" defaultValue={String(q.amount)} hint="Pour « Offert », 0 est noté." error={state.errors?.amount} />
       </div>
       <Field label="Référence de transaction (facultatif)" name="reference" maxLength={80} error={state.errors?.reference} />
       <TextArea label="Motif" name="note" rows={2} maxLength={500} hint="Par exemple : « Paiement Orange Money reçu le 15 décembre »." error={state.errors?.note} />

@@ -21,6 +21,7 @@ export type Quote = {
   base_amount: number
   credit: number
   amount: number
+  current_id: string | null
 }
 
 export type GrantState = { quote?: Quote; errors?: Record<string, string>; message?: string; done?: string }
@@ -61,7 +62,9 @@ export async function quoteOrGrant(_prev: GrantState, formData: FormData): Promi
     amount: formData.get('amount') ?? '',
     reference: formData.get('reference') ?? '',
     note: formData.get('note') ?? '',
-    expected: formData.get('expected') ?? '',
+    expected_kind: formData.get('expected_kind') ?? '',
+    expected_start: formData.get('expected_start') ?? '',
+    expected_current: formData.get('expected_current') ?? '',
   })
   const quote = JSON.parse(String(formData.get('quote') ?? 'null')) as Quote | null
   if (!parsed.success) return { quote: quote ?? undefined, errors: fieldErrors(parsed.error) }
@@ -72,10 +75,12 @@ export async function quoteOrGrant(_prev: GrantState, formData: FormData): Promi
     p_period: d.period,
     p_count: d.count,
     p_method: d.method,
-    p_amount_collected: d.amount === '' ? null : Number(d.amount),
+    p_amount_collected: d.method === 'offered' ? 0 : d.amount === '' ? null : Number(d.amount), // offert : rien d'encaissé
     p_reference: d.reference || null,
     p_note: d.note,
-    p_expected_ends_at: d.expected,
+    p_expected_kind: d.expected_kind,
+    p_expected_starts_at: d.expected_start,
+    p_expected_current: d.expected_current || null,
   })
   if (error || !data) return { quote: quote ?? undefined, message: subscriptionErrorMessage(error?.message) }
   changed(org.data)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { grantSchema, quoteSchema, subscriptionErrorMessage } from '../labels'
 
-const base = { plan: 'business', period: 'monthly', count: '1', method: 'orange_money', reference: '', note: 'Paiement reçu', expected: '2027-01-15T10:00:00.000+00:00' }
+const base = { plan: 'business', period: 'monthly', count: '1', method: 'orange_money', reference: '', note: 'Paiement reçu', expected_kind: 'new', expected_start: '2027-01-15T10:00:00.000+00:00', expected_current: '' }
 
 describe('formulaire d’activation', () => {
   it('accepte un montant avec espaces et un montant vide', () => {

@@ -52,7 +52,10 @@ export const grantSchema = quoteSchema.extend({
     .pipe(z.union([z.literal(''), z.string().regex(/^\d{1,9}$/, 'Montant en FCFA, chiffres seulement.')])),
   reference: z.string().trim().max(80, '80 caractères au plus.'),
   note: z.string().trim().min(3, 'Indiquez le motif (3 caractères au moins).').max(500, '500 caractères au plus.'),
-  expected: z.iso.datetime({ offset: true, message: 'Aperçu manquant : recommencez.' }),
+  // Situation affichée dans l'aperçu : la base refuse si elle a changé.
+  expected_kind: z.enum(['new', 'extension', 'upgrade'], { message: 'Aperçu manquant : recommencez.' }),
+  expected_start: z.iso.datetime({ offset: true, message: 'Aperçu manquant : recommencez.' }),
+  expected_current: z.union([z.literal(''), z.uuid()]),
 })
 
 export const revokeSchema = z.object({

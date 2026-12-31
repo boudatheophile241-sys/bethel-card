@@ -108,7 +108,7 @@ async function Fiche({ params }: { params: Promise<{ id: string }> }) {
           Activer ou prolonger une offre
         </h2>
         {canGrant ? (
-          <GrantForm org={d.org.id} orgName={d.org.name} plans={PAID_PLANS.map((code) => ({ code, name: PLAN_NAMES[code] }))} />
+          <GrantForm key={d.grants.filter((g) => g.revoked_at).length} org={d.org.id} orgName={d.org.name} plans={PAID_PLANS.map((code) => ({ code, name: PLAN_NAMES[code] }))} />
         ) : (
           <p className="text-[15px] text-ardoise">Réservé aux rôles « opérations » et « super-administrateur ».</p>
         )}
