@@ -26,7 +26,7 @@ export function Section({
   className?: string
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className={`scroll-mt-4 px-4 pt-[var(--section-gap,2rem)] ${className ?? ''}`}>
+    <section id={id} aria-labelledby={`${id}-titre`} data-reveal className={`scroll-mt-4 px-4 pt-[var(--section-gap,2rem)] ${className ?? ''}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id={`${id}-titre`} className="font-titre text-xl font-semibold">
           {title}
@@ -81,11 +81,11 @@ export function CoverArt() {
       className="absolute inset-0 overflow-hidden bg-nuit bg-[radial-gradient(120%_110%_at_100%_0%,rgba(94,227,161,0.20),transparent_55%),radial-gradient(90%_100%_at_0%_100%,rgba(18,122,80,0.65),transparent_65%)]"
     >
       <svg viewBox="0 0 200 200" className="absolute -right-10 top-1/2 aspect-square h-[150%] -translate-y-1/2 text-menthe/25" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <circle cx="200" cy="100" r="36" />
-        <circle cx="200" cy="100" r="64" />
-        <circle cx="200" cy="100" r="92" />
-        <circle cx="200" cy="100" r="120" />
-        <circle cx="200" cy="100" r="148" />
+        <circle cx="200" cy="100" r="36" className="onde" />
+        <circle cx="200" cy="100" r="64" className="onde" />
+        <circle cx="200" cy="100" r="92" className="onde" />
+        <circle cx="200" cy="100" r="120" className="onde" />
+        <circle cx="200" cy="100" r="148" className="onde" />
       </svg>
     </div>
   )

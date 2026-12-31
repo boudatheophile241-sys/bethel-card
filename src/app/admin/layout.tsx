@@ -28,7 +28,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </Suspense>
       </header>
       <p className="border-b border-bordure bg-brume px-4 py-2 text-center text-[13px] text-vert-profond">Toutes les actions sont journalisées.</p>
-      <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+      <main className="entree mx-auto max-w-3xl px-4 py-6">{children}</main>
     </div>
   )
 }

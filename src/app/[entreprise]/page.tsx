@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { FullPage, publishedLayout } from '@/components/public/full-page'
 import { Measure } from '@/components/public/measure'
-import { DemoNotice, OrgLogo, OutlineLink, PublicFooter, Stroke, ACTION_PATHS, VerifiedBadge, WhatsAppButton } from '@/components/public/parts'
+import { RevealOnScroll } from '@/components/reveal'
+import { DemoNotice, CoverArt, OrgLogo, OutlineLink, PublicFooter, Stroke, ACTION_PATHS, VerifiedBadge, WhatsAppButton } from '@/components/public/parts'
 import { formatPhone, telLink, whatsappLink } from '@/lib/public/links'
 import { getPublicPage, mediaUrl, normalizeSlug, siteUrl, type PublicOrgBase } from '@/lib/public/page-data'
 
@@ -69,6 +70,7 @@ async function CompanyContent({ params }: { params: Params }) {
   return (
     <>
       <FullPage page={page} layout={publishedLayout(page)} />
+      <RevealOnScroll />
       {measure}
     </>
   )
@@ -89,10 +91,16 @@ function Suspended({ name }: { name: string }) {
 function MinimalPage({ org }: { org: PublicOrgBase }) {
   const logo = mediaUrl(org.logo)
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pt-10">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col">
       {org.is_demo && <DemoNotice />}
-      <div className="flex flex-col items-center gap-3 rounded-3xl bg-carte p-6 text-center">
-        <OrgLogo src={logo} name={org.name} />
+      <div className="relative h-40">
+        <CoverArt />
+      </div>
+      <div className="px-4">
+      <div className="entree relative -mt-14 flex flex-col items-center gap-3 rounded-3xl bg-carte p-6 text-center shadow-[0_10px_30px_rgba(10,31,23,0.10)]">
+        <span className="entree-logo -mt-12">
+          <OrgLogo src={logo} name={org.name} />
+        </span>
         <h1 className="font-titre text-2xl font-semibold">{org.name}</h1>
         {org.verified && <VerifiedBadge />}
       </div>
@@ -106,6 +114,7 @@ function MinimalPage({ org }: { org: PublicOrgBase }) {
         <OutlineLink href={`/${org.slug}/contact.vcf`} download>
           Enregistrer dans mes contacts
         </OutlineLink>
+      </div>
       </div>
       <PublicFooter reportSlug={org.slug} />
     </main>

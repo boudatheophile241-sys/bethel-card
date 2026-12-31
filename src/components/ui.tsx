@@ -119,10 +119,10 @@ export function Alert({ tone = 'error', children }: { tone?: 'error' | 'info' | 
   )
 }
 
-export function Logo() {
+export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className="font-titre text-lg font-semibold tracking-tight text-encre">
-      Bethel <span className="text-vert">Card</span>
+    <span className={`font-titre text-lg font-semibold tracking-tight ${onDark ? 'text-white' : 'text-encre'}`}>
+      Bethel <span className={onDark ? 'text-menthe' : 'text-vert'}>Card</span>
     </span>
   )
 }
@@ -134,7 +134,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <Link href="/" className="mb-8" aria-label="Bethel Card, accueil">
         <Logo />
       </Link>
-      <div className="w-full max-w-md rounded-2xl border border-bordure bg-white p-6 shadow-sm sm:p-8">
+      <div className="entree w-full max-w-md rounded-2xl border border-bordure bg-white p-6 shadow-sm sm:p-8">
         <h1 className="font-titre text-2xl font-semibold text-encre">{title}</h1>
         {subtitle ? <p className="mt-2 text-[15px] text-ardoise">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>

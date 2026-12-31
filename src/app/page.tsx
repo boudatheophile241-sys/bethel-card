@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Logo } from '@/components/ui'
 import { ACTION_PATHS, Stroke } from '@/components/public/parts'
+import { HeroScene } from '@/components/hero-scene'
+import { RevealOnScroll } from '@/components/reveal'
 import { RecoveryForward } from '@/components/recovery-forward'
 
-// Vitrine de Bethel Card (maquette « Accueil »). Page statique, sans script.
+// Vitrine de Bethel Card (maquette « Accueil »). Page statique ; un seul petit script, pour l'apparition au défilement.
 // Règle : ne présenter comme disponible que ce qui fonctionne réellement ;
 // le reste figure dans « En préparation ».
 
@@ -61,15 +63,16 @@ export default function Home() {
   return (
     <div className="bg-white text-encre">
       <RecoveryForward />
-      <header className="border-b border-bordure">
+      <RevealOnScroll />
+      <header className="relative z-10 bg-nuit text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
           <Link href="/" aria-label="Bethel Card, accueil" className="flex min-h-11 items-center">
-            <Logo />
+            <Logo onDark />
           </Link>
           <nav aria-label="Sections" className="hidden items-center gap-7 text-[15px] font-medium md:flex">
-            <a href="#fonctionnalites" className="hover:text-vert">Fonctionnalités</a>
-            <a href="#offres" className="hover:text-vert">Offres</a>
-            <a href="#questions" className="hover:text-vert">Questions</a>
+            <a href="#fonctionnalites" className="hover:text-menthe">Fonctionnalités</a>
+            <a href="#offres" className="hover:text-menthe">Offres</a>
+            <a href="#questions" className="hover:text-menthe">Questions</a>
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
             <Link href="/connexion" className="flex min-h-11 items-center px-3 text-sm font-semibold">
@@ -77,7 +80,7 @@ export default function Home() {
             </Link>
             <Link
               href="/inscription"
-              className="hidden min-h-11 items-center rounded-xl border-[1.5px] border-encre px-4 text-sm font-semibold sm:flex"
+              className="hidden min-h-11 items-center rounded-xl border-[1.5px] border-white/50 px-4 text-sm font-semibold sm:flex"
             >
               Créer ma page
             </Link>
@@ -86,42 +89,33 @@ export default function Home() {
       </header>
 
       <main>
-        {/* ------------------------------------------------------------ accroche */}
-        <section className="py-14 sm:py-20">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-12 px-4 sm:px-6">
-            <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-6">
-              <span className="self-start rounded-full bg-brume px-3 py-1.5 text-[13px] font-semibold text-vert-profond">
-                Un produit Bethel Digital
-              </span>
-              <h1 className="font-titre text-[40px] font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-                Un QR code. Toute votre entreprise.
+        {/* ------------------------------------------------------------ hero */}
+        <section className="overflow-hidden bg-nuit bg-[radial-gradient(60%_70%_at_85%_30%,rgba(18,122,80,0.55),transparent_70%)] pb-16 pt-10 text-white sm:pb-24 sm:pt-16">
+          <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 sm:px-6 lg:flex-row lg:items-center lg:gap-10">
+            <div className="entree flex min-w-0 flex-col gap-6 lg:flex-[1_1_540px]">
+              <h1 className="font-titre text-[44px] font-semibold leading-[1.04] tracking-tight sm:text-6xl lg:text-[72px]">
+                Un QR code. <span className="text-menthe">Toute votre entreprise.</span>
               </h1>
-              <p className="max-w-xl text-lg leading-relaxed text-ardoise">
+              <p className="max-w-xl text-lg leading-relaxed text-white/80">
                 Bethel Card ne partage pas vos coordonnées. Il présente votre entreprise et vous apporte des demandes de
                 clients, mesurées.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/inscription"
-                  className="flex h-13 items-center rounded-2xl bg-vert px-6 text-base font-semibold text-white hover:bg-vert-profond"
-                >
+                <Link href="/inscription" className="flex h-13 items-center rounded-2xl bg-menthe px-6 text-base font-semibold text-nuit hover:bg-white">
                   Créer la page de mon entreprise
                 </Link>
-                <Link
-                  href="/agm-energie"
-                  className="flex h-13 items-center rounded-2xl border-[1.5px] border-[#C9D4CF] px-6 text-base font-semibold hover:border-encre"
-                >
+                <Link href="/agm-energie" className="flex h-13 items-center rounded-2xl border-[1.5px] border-white/40 px-6 text-base font-semibold hover:border-white">
                   Voir un exemple
                 </Link>
               </div>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ardoise">
-                <li className="flex items-center gap-1.5"><Check />Rien à installer</li>
-                <li className="flex items-center gap-1.5"><Check />Pensé pour WhatsApp</li>
-                <li className="flex items-center gap-1.5"><Check />Modifiable sans réimprimer</li>
+              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80">
+                <li className="flex items-center gap-1.5"><Check className="text-menthe" />Rien à installer</li>
+                <li className="flex items-center gap-1.5"><Check className="text-menthe" />Pensé pour WhatsApp</li>
+                <li className="flex items-center gap-1.5"><Check className="text-menthe" />Modifiable sans réimprimer</li>
               </ul>
             </div>
-            <div className="flex flex-[1_1_360px] justify-center">
-              <PhoneIllustration />
+            <div className="lg:flex-[1_1_440px]">
+              <HeroScene />
             </div>
           </div>
         </section>
@@ -129,13 +123,13 @@ export default function Home() {
         {/* ------------------------------------------------------ fonctionnalités */}
         <section id="fonctionnalites" className="scroll-mt-4 bg-neige py-16 sm:py-20">
           <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6">
-            <div className="flex max-w-2xl flex-col gap-3">
+            <div data-reveal className="flex max-w-2xl flex-col gap-3">
               <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Bien plus qu’une carte de visite.</h2>
               <p className="text-lg leading-relaxed text-ardoise">
                 Le QR code n’est que la porte d’entrée. Derrière, c’est la présentation complète de votre entreprise.
               </p>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul data-reveal="liste" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {BENEFITS.map((b) => (
                 <li key={b.n} className="flex flex-col gap-3 rounded-[20px] border border-bordure bg-white p-6">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brume font-titre font-semibold text-vert">{b.n}</span>
@@ -156,7 +150,7 @@ export default function Home() {
               Vos services, votre équipe, vos réalisations et vos coordonnées. Votre client vous écrit sur WhatsApp, vous
               appelle ou enregistre votre contact, sans rien installer.
             </p>
-            <ul className="mt-2 flex flex-col gap-3 text-base lg:items-center">
+            <ul data-reveal="liste" className="mt-2 flex flex-col gap-3 text-base lg:items-center">
               <li className="flex items-center gap-2.5"><Check className="text-menthe" />Pensée pour les téléphones et les connexions lentes</li>
               <li className="flex items-center gap-2.5"><Check className="text-menthe" />Fonctionne sur iPhone et Android</li>
               <li className="flex items-center gap-2.5"><Check className="text-menthe" />Aucun traceur publicitaire sur votre page</li>
@@ -167,11 +161,11 @@ export default function Home() {
         {/* ------------------------------------------------- du scan au résultat */}
         <section className="py-16 sm:py-20">
           <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6">
-            <div className="flex max-w-2xl flex-col gap-3">
+            <div data-reveal className="flex max-w-2xl flex-col gap-3">
               <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Du scan à la demande de devis.</h2>
               <p className="text-lg leading-relaxed text-ardoise">Vous savez d’où viennent vos clients et ce qu’ils demandent.</p>
             </div>
-            <ul className="grid gap-4 md:grid-cols-3">
+            <ul data-reveal="liste" className="grid gap-4 md:grid-cols-3">
               {CIRCUIT.map((c) => (
                 <li key={c.title} className="flex flex-col gap-3 rounded-[20px] border border-bordure p-6">
                   <h3 className="text-lg font-semibold">{c.title}</h3>
@@ -185,14 +179,14 @@ export default function Home() {
         {/* ------------------------------------------------------ en préparation */}
         <section className="border-t border-bordure py-16 sm:py-20">
           <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6">
-            <div className="flex max-w-2xl flex-col gap-3">
+            <div data-reveal className="flex max-w-2xl flex-col gap-3">
               <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-vert">En préparation</span>
               <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Ce qui arrive ensuite.</h2>
               <p className="text-lg leading-relaxed text-ardoise">
                 Ces fonctions ne sont pas encore disponibles. Elles arrivent dans les prochaines versions.
               </p>
             </div>
-            <ul className="grid gap-4 md:grid-cols-3">
+            <ul data-reveal="liste" className="grid gap-4 md:grid-cols-3">
               {COMING.map((c) => (
                 <li key={c.title} className="flex flex-col gap-3 rounded-[20px] border border-dashed border-[#B8C6BF] p-6">
                   <span className="self-start rounded-full bg-archive-fond px-2.5 py-1 text-xs font-semibold text-archive">Bientôt disponible</span>
@@ -208,7 +202,7 @@ export default function Home() {
         <section id="offres" className="scroll-mt-4 bg-neige py-16 sm:py-20">
           <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6">
             <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Une offre pour chaque étape.</h2>
-            <ul className="grid gap-4 md:grid-cols-3">
+            <ul data-reveal="liste" className="grid gap-4 md:grid-cols-3">
               {PLANS.map((p) => (
                 <li
                   key={p.name}
@@ -258,7 +252,7 @@ export default function Home() {
 
         {/* ------------------------------------------------------------- appel */}
         <section className="px-4 pb-16 sm:px-6 sm:pb-20">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 rounded-[28px] bg-vert px-6 py-12 text-white sm:px-10">
+          <div data-reveal className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 rounded-[28px] bg-vert px-6 py-12 text-white sm:px-10">
             <h2 className="max-w-xl font-titre text-3xl font-semibold leading-tight sm:text-4xl">Mettez votre entreprise en ligne cette semaine.</h2>
             <Link href="/inscription" className="flex h-13 items-center rounded-2xl bg-white px-6 text-base font-semibold text-encre">
               Créer ma page
@@ -292,37 +286,3 @@ export default function Home() {
 }
 
 const COPYRIGHT_YEAR = 2026
-
-/** Illustration d'une page sur téléphone (décorative, entreprise fictive). */
-function PhoneIllustration() {
-  return (
-    <div aria-hidden="true" className="w-[290px] rounded-[40px] border-[10px] border-nuit bg-neige p-3.5 shadow-[0_30px_60px_rgba(10,31,23,0.25)]">
-      <div className="h-20 rounded-2xl bg-nuit bg-[radial-gradient(120%_110%_at_100%_0%,rgba(94,227,161,0.25),transparent_60%)]" />
-      <div className="-mt-9 ml-3 flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-neige bg-vert font-titre font-semibold text-white">
-        SF
-      </div>
-      <div className="mt-2 px-1">
-        <p className="font-titre text-lg font-semibold leading-tight">Sahel Forage</p>
-        <p className="text-xs text-ardoise">Forages et énergie solaire · Ouagadougou</p>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <span className="flex h-10 items-center justify-center rounded-xl bg-whatsapp text-[13px] font-semibold text-whatsapp-texte">WhatsApp</span>
-        <span className="flex h-10 items-center justify-center rounded-xl bg-vert text-[13px] font-semibold text-white">Devis</span>
-      </div>
-      <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-white p-3 text-[13px]">
-        <span className="font-semibold">Nos services</span>
-        {['Forage de puits', 'Installation solaire', 'Pompage solaire'].map((s) => (
-          <span key={s} className="flex justify-between">
-            {s}
-            <span className="font-semibold text-vert">Devis</span>
-          </span>
-        ))}
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
-        <span className="h-14 rounded-lg bg-brume" />
-        <span className="h-14 rounded-lg bg-[#E9E3D2]" />
-        <span className="h-14 rounded-lg bg-[#D5E0EA]" />
-      </div>
-    </div>
-  )
-}

@@ -61,10 +61,10 @@ export function HeaderBlock({ block, page }: Props<'header'>) {
         </div>
       </div>
       <div className="lg:mx-auto lg:max-w-6xl lg:px-2">
-        <div className="relative mx-4 -mt-14 flex flex-col gap-3 rounded-3xl bg-carte p-5 shadow-[0_10px_30px_rgba(10,31,23,0.10)] lg:-mt-24 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:rounded-3xl lg:p-7">
+        <div className="entree relative mx-4 -mt-14 flex flex-col gap-3 rounded-3xl bg-carte p-5 shadow-[0_10px_30px_rgba(10,31,23,0.10)] lg:-mt-24 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:rounded-3xl lg:p-7">
           <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:gap-6">
             <div className="flex items-end justify-between gap-3">
-              <div className="-mt-12 lg:-mt-16">
+              <div className="entree-logo -mt-12 lg:-mt-16">
                 <OrgLogo src={mediaUrl(org.logo)} name={org.name} />
               </div>
               {org.verified && (
@@ -157,15 +157,15 @@ export function StickyBar({ page, withQuote }: { page: FullData; withQuote: bool
   const quote = withQuote ? quoteTarget(page) : null
   if (!org.whatsapp && !quote) return null
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95 lg:hidden">
+    <div className="entree-barre fixed inset-x-0 bottom-0 z-10 border-t border-bordure bg-neige/95 lg:hidden">
       <div className="mx-auto flex max-w-3xl gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         {org.whatsapp && (
-          <WhatsAppButton href={whatsappLink(org.whatsapp)} className="flex-1">
+          <WhatsAppButton href={whatsappLink(org.whatsapp)} className="flex-1 text-[15px]">
             WhatsApp
           </WhatsAppButton>
         )}
         {quote && (
-          <a href={quote.href} {...external(quote.external)} className="flex h-13 flex-1 items-center justify-center rounded-2xl bg-vert px-4 text-[15px] font-semibold text-white hover:bg-vert-profond">
+          <a href={quote.href} {...external(quote.external)} className="flex h-13 flex-1 items-center justify-center whitespace-nowrap rounded-2xl bg-vert px-2 text-[15px] font-semibold text-white hover:bg-vert-profond">
             Demander un devis
           </a>
         )}
@@ -202,7 +202,7 @@ export function ServicesBlock({ block, page }: Props<'services'>) {
   if (services.length === 0) return null
   return (
     <Section id={block.id} title={block.title ?? 'Nos services'} intro={block.intro}>
-      <ul className="grid gap-2.5 sm:grid-cols-2">
+      <ul data-reveal="liste" className="grid gap-2.5 sm:grid-cols-2">
         {services.map((s) => {
           const quote = quoteTarget(page, s)
           return (
@@ -232,7 +232,7 @@ export function ProductsBlock({ block, page }: Props<'products'>) {
   if (products.length === 0) return null
   return (
     <Section id={block.id} title={block.title ?? 'Nos produits'} intro={block.intro}>
-      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul data-reveal="liste" className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => {
           const image = mediaUrl(p.image)
           const price = block.settings.showPrice ? productPrice(p.price, p.price_label) : null
@@ -281,7 +281,7 @@ export function ProjectsBlock({ block, page }: Props<'projects'>) {
         </Link>
       }
     >
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <ul data-reveal="liste" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {projects.slice(0, block.settings.count).map((p) => (
           <li key={p.id}>
             <ProjectCard slug={org.slug} project={p} />
@@ -502,7 +502,7 @@ export function GalleryBlock({ block, page }: Props<'gallery'>) {
   if (images.length === 0) return null
   return (
     <Section id={block.id} title={block.title ?? 'En images'} intro={block.intro}>
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <ul data-reveal="liste" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {images.map((img, i) => (
           <li key={`${img.mediaId}-${i}`}>
             <figure className="overflow-hidden rounded-2xl bg-carte">

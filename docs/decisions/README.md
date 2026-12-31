@@ -27,6 +27,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0021](0021-confiance-et-moderation.md) | Signalements, modération graduée et badge vérifié | Acceptée | 2026-12-31 |
 | [0022](0022-pilotage-et-mode-support.md) | Pilotage, journal, équipe et mode support | Acceptée | 2026-12-31 |
 | [0023](0023-donnees-et-suppression-de-compte.md) | Données du client, pages légales et suppression du compte | Acceptée | 2026-12-31 |
+| [0024](0024-animations.md) | Hero et animations | Acceptée | 2026-12-31 |
 
 ## Modèle
 
