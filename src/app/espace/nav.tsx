@@ -17,6 +17,7 @@ const LINKS = [
   { href: '/espace/abonnement', label: 'Abonnement' },
   { href: '/espace/verification', label: 'Vérification' },
   { href: '/espace/assistance', label: 'Assistance' },
+  { href: '/espace/parametres', label: 'Paramètres' },
 ] as const
 
 /** Onglet actif lu dans l'adresse (rendu à la requête, sous Suspense). */

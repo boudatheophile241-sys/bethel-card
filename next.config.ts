@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   experimental: {
+    // Styles dans le HTML : un aller-retour réseau de moins avant l’affichage
+    // (300 ms ou plus en 3G ; ADR 0014).
+    inlineCss: true,
     // Envoi de photos depuis un téléphone (10 Mo par image, jusqu'à 4 à la fois).
     // Chaque image est contrôlée et réduite côté serveur (src/lib/content/images.ts).
     serverActions: { bodySizeLimit: '45mb' },

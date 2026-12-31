@@ -21,10 +21,16 @@ const BENEFITS = [
   { n: '04', title: 'Vos réalisations en photos', text: 'Chantiers, installations, projets livrés : montrez ce que vous savez faire, par catégorie.' },
 ]
 
+const CIRCUIT = [
+  { title: 'Un QR code par emplacement', text: 'Carte, kakemono, véhicule, chantier : chaque code a sa propre adresse, qui ne change jamais. Vous changez sa destination sans réimprimer.' },
+  { title: 'Des demandes de devis suivies', text: 'Le client décrit son besoin en ligne. La demande arrive dans votre espace, vous répondez sur WhatsApp et vous suivez son avancement.' },
+  { title: 'Des résultats mesurés', text: 'Consultations, clics et demandes de votre page. Selon votre offre, vous voyez aussi quel support fonctionne le mieux.' },
+]
+
 const COMING = [
-  { title: 'Supports QR code et NFC', text: 'Cartes, kakemonos, autocollants de véhicule. Un code par emplacement, dont l’adresse ne change jamais.' },
-  { title: 'Demandes de devis suivies', text: 'Le devis arrive sur WhatsApp chez le bon responsable, avec une relance s’il reste sans réponse 24 h.' },
-  { title: 'Statistiques et rapport mensuel', text: 'Consultations, clics et demandes par support, et un rapport simple envoyé chaque mois sur WhatsApp.' },
+  { title: 'Rapport mensuel sur WhatsApp', text: 'Les chiffres du mois, résumés dans un message simple.' },
+  { title: 'Alertes par e-mail', text: 'Un e-mail à chaque nouvelle demande, et une relance si elle reste sans réponse 24 h.' },
+  { title: 'Modèles par métier', text: 'Forage, solaire, BTP : des pages prêtes à compléter, conçues pour votre secteur.' },
 ]
 
 const PLANS = [
@@ -158,14 +164,32 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ------------------------------------------------------ en préparation */}
+        {/* ------------------------------------------------- du scan au résultat */}
         <section className="py-16 sm:py-20">
           <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6">
             <div className="flex max-w-2xl flex-col gap-3">
+              <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Du scan à la demande de devis.</h2>
+              <p className="text-lg leading-relaxed text-ardoise">Vous savez d’où viennent vos clients et ce qu’ils demandent.</p>
+            </div>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {CIRCUIT.map((c) => (
+                <li key={c.title} className="flex flex-col gap-3 rounded-[20px] border border-bordure p-6">
+                  <h3 className="text-lg font-semibold">{c.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-ardoise">{c.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------ en préparation */}
+        <section className="border-t border-bordure py-16 sm:py-20">
+          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6">
+            <div className="flex max-w-2xl flex-col gap-3">
               <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-vert">En préparation</span>
-              <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Bientôt : du scan jusqu’au rapport.</h2>
+              <h2 className="font-titre text-3xl font-semibold leading-tight sm:text-[42px]">Ce qui arrive ensuite.</h2>
               <p className="text-lg leading-relaxed text-ardoise">
-                Ces fonctions arrivent dans les prochaines versions. Les clients pilotes en profitent en premier.
+                Ces fonctions ne sont pas encore disponibles. Elles arrivent dans les prochaines versions.
               </p>
             </div>
             <ul className="grid gap-4 md:grid-cols-3">
@@ -207,7 +231,7 @@ export default function Home() {
               ))}
             </ul>
             <p className="text-sm text-ardoise">
-              −20 % en paiement annuel. Paiement par Orange Money, Moov Money ou virement. Supports imprimés en sus.
+              −20 % en paiement annuel. Paiement directement auprès de Bethel Digital, par Orange Money, Moov Money, virement ou espèces. Supports imprimés en sus.
             </p>
           </div>
         </section>
@@ -253,6 +277,11 @@ export default function Home() {
             <nav aria-label="Liens" className="flex flex-col gap-1">
               <Link href="/connexion" className="flex min-h-11 items-center hover:text-white">Connexion</Link>
               <Link href="/inscription" className="flex min-h-11 items-center hover:text-white">Créer ma page</Link>
+            </nav>
+            <nav aria-label="Informations légales" className="flex flex-col gap-1">
+              <Link href="/mentions-legales" className="flex min-h-11 items-center hover:text-white">Mentions légales</Link>
+              <Link href="/confidentialite" className="flex min-h-11 items-center hover:text-white">Confidentialité</Link>
+              <Link href="/cgu" className="flex min-h-11 items-center hover:text-white">Conditions d’utilisation</Link>
             </nav>
           </div>
           <p className="border-t border-white/10 pt-5 text-[13px]">© {COPYRIGHT_YEAR} Bethel Digital. Tous droits réservés.</p>

@@ -3,12 +3,15 @@ import { DM_Sans, Inter, Merriweather, Poppins } from 'next/font/google'
 import './globals.css'
 
 // Polices auto-hébergées par next/font : aucune requête vers Google côté visiteur.
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+// Sans préchargement : en 3G, elles prenaient le débit au texte de la page, qui
+// s'affiche d'abord avec une police du téléphone aux dimensions ajustées.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', preload: false })
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['500', '600'],
   variable: '--font-poppins',
   display: 'swap',
+  preload: false,
 })
 
 // Polices des thèmes du Studio (studio-v1 § 4) : jamais préchargées, le

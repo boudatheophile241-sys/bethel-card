@@ -54,6 +54,11 @@ const ACTIONS: Record<string, string> = {
   'support.batch_created': 'Lot de supports créé',
   'lead.exported': 'Demandes exportées',
   'organization.created': 'Entreprise créée',
+  'organization.retention_changed': 'Durée de conservation changée',
+  'organization.data_exported': 'Données exportées',
+  'organization.deletion_requested': 'Suppression du compte demandée',
+  'organization.deletion_canceled': 'Suppression du compte annulée',
+  'organization.erased': 'Compte supprimé',
 }
 export const auditLabel = (action: string) => ACTIONS[action] ?? action
 

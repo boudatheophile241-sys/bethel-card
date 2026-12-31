@@ -21,19 +21,28 @@ type Row = {
   services: { title: string } | null
 }
 
+const PAGE = 1000
+
 const date = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('fr-FR', { timeZone: 'Africa/Ouagadougou', dateStyle: 'short', timeStyle: 'short' }) : ''
 
 export async function GET() {
   const membership = await requireOrgRole(['owner', 'admin'])
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('leads')
-    .select('created_at, name, whatsapp, email, locality, message, status, first_response_at, anonymized_at, services(title)')
-    .eq('organization_id', membership.organizationId)
-    .order('created_at', { ascending: false })
-  if (error) return NextResponse.json({ error: 'Export impossible.' }, { status: 500 })
-  const rows = (data ?? []) as unknown as Row[]
+  // L'API renvoie au plus 1 000 lignes à la fois : lecture par pages.
+  const rows: Row[] = []
+  for (;;) {
+    const { data, error } = await supabase
+      .from('leads')
+      .select('created_at, name, whatsapp, email, locality, message, status, first_response_at, anonymized_at, services(title)')
+      .eq('organization_id', membership.organizationId)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(rows.length, rows.length + PAGE - 1)
+    if (error) return NextResponse.json({ error: 'Export impossible.' }, { status: 500 })
+    rows.push(...((data ?? []) as unknown as Row[]))
+    if ((data ?? []).length < PAGE) break
+  }
 
   const { error: logError } = await supabase.rpc('log_lead_export', { p_org: membership.organizationId, p_count: rows.length })
   if (logError) return NextResponse.json({ error: 'Votre offre ne permet pas l’export.' }, { status: 403 })

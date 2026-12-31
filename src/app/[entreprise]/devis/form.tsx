@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState, type ComponentProps, type ReactNode } from 'react'
 import { Captcha } from '@/components/public/captcha'
 import { WhatsAppButton } from '@/components/public/stroke'
@@ -73,6 +74,11 @@ export function QuoteForm(props: { slug: string; orgName: string; services: Serv
           <span className="mt-0.5 block text-[13px] text-ardoise">Elles ne sont pas utilisées à d’autres fins et sont effacées automatiquement au bout de 24 mois au plus.</span>
         </span>
       </label>
+      <p className="-mt-3 pl-8 text-[13px]">
+        <Link href="/confidentialite" prefetch={false} className="inline-flex min-h-11 items-center font-semibold text-vert underline-offset-4 hover:underline">
+          Protection de vos données
+        </Link>
+      </p>
       {e.consent && (
         <p id="consent-erreur" className="-mt-3 text-[13px] font-medium text-erreur">
           {e.consent}

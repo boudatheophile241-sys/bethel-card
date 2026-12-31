@@ -29,6 +29,10 @@ export function SignUpForm() {
       <PrimaryButton type="submit" disabled={pending}>
         {pending ? 'Création du compte…' : 'Créer mon compte'}
       </PrimaryButton>
+      <p className="text-center text-[13px] leading-relaxed text-ardoise">
+        En créant un compte, vous acceptez les <TextLink href="/cgu">conditions d’utilisation</TextLink>. Voir aussi la{' '}
+        <TextLink href="/confidentialite">politique de confidentialité</TextLink>.
+      </p>
       <p className="text-center text-sm text-ardoise">
         Déjà inscrit ? <TextLink href="/connexion">Se connecter</TextLink>
       </p>
