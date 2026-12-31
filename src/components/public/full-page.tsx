@@ -42,7 +42,7 @@ export function FullPage({ page, layout }: { page: FullData; layout: ResolvedLay
         {page.org.is_demo && <DemoNotice />}
         {header?.type === 'header' && <HeaderBlock block={header} page={page} />}
 
-        <div className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-4 lg:px-2 lg:pb-8">
+        <main className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-4 lg:px-2 lg:pb-8">
           <div className="min-w-0">
             {body.map((block) => (
               <BodyBlock key={block.id} block={block} page={page} />
@@ -53,7 +53,7 @@ export function FullPage({ page, layout }: { page: FullData; layout: ResolvedLay
               <SideBlock key={block.id} block={block} page={page} />
             ))}
           </aside>
-        </div>
+        </main>
 
         <PublicFooter branding={layout.theme.branding} reportSlug={page.org.slug} />
         <StickyBar page={page} withQuote={body.some((b) => b.type === 'quote')} />
