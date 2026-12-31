@@ -191,13 +191,21 @@ export function DemoNotice() {
   )
 }
 
-export function PublicFooter({ branding = true }: { branding?: boolean }) {
-  if (!branding) return <footer className="pb-6 pt-10" />
+/** « Signaler cette page » reste présent même sans la mention Bethel Card. */
+export function PublicFooter({ branding = true, reportSlug }: { branding?: boolean; reportSlug?: string }) {
+  if (!branding && !reportSlug) return <footer className="pb-6 pt-10" />
   return (
     <footer className="flex flex-col items-center gap-1 px-4 pb-6 pt-10 text-xs text-ardoise">
-      <Link href="/" className="flex min-h-8 items-center underline-offset-2 hover:underline">
-        Page créée avec Bethel Card
-      </Link>
+      {branding && (
+        <Link href="/" className="flex min-h-8 items-center underline-offset-2 hover:underline">
+          Page créée avec Bethel Card
+        </Link>
+      )}
+      {reportSlug && (
+        <Link href={`/${reportSlug}/signaler`} prefetch={false} rel="nofollow" className="flex min-h-11 items-center px-3 underline-offset-2 hover:underline">
+          Signaler cette page
+        </Link>
+      )}
     </footer>
   )
 }

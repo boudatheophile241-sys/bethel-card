@@ -107,7 +107,7 @@ function MinimalPage({ org }: { org: PublicOrgBase }) {
           Enregistrer dans mes contacts
         </OutlineLink>
       </div>
-      <PublicFooter />
+      <PublicFooter reportSlug={org.slug} />
     </main>
   )
 }

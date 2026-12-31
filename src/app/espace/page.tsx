@@ -20,8 +20,9 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
   const { email } = await searchParams
   const supabase = await createClient()
 
-  const [{ data: account }, { data: subscription }] = await Promise.all([
+  const [{ data: account }, { data: trust }, { data: subscription }] = await Promise.all([
     supabase.from('user_accounts').select('first_name, email_verified_at').eq('id', user.id).maybeSingle(),
+    supabase.rpc('get_my_trust', { p_org: membership.organizationId }),
     supabase
       .from('subscriptions')
       .select('plan_code, status, trial_ends_at, current_period_end')
@@ -32,6 +33,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
 
   const org = membership.organization
   const verified = Boolean(account?.email_verified_at)
+  const measures = ((trust as { actions?: { reverted_at: string | null }[] } | null)?.actions ?? []).filter((a) => !a.reverted_at)
 
   return (
     <div className="flex flex-col gap-5">
@@ -42,6 +44,15 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ email?: str
         ) : (
           <Alert>Ce lien de confirmation est invalide ou expiré. Demandez-en un nouveau ci-dessous.</Alert>
         )
+      ) : null}
+
+      {measures.length > 0 ? (
+        <Alert>
+          Bethel Digital a pris une décision concernant votre page.{' '}
+          <Link href="/espace/verification" className="underline underline-offset-4">
+            Lire le motif
+          </Link>
+        </Alert>
       ) : null}
 
       <section className="rounded-2xl border border-bordure bg-white p-5 sm:p-6">

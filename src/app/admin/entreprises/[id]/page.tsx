@@ -8,6 +8,7 @@ import { formatPhone } from '@/lib/public/links'
 import { createClient } from '@/lib/supabase/server'
 import { KIND_LABELS, METHOD_LABELS, PAID_PLANS, PERIOD_LABELS, PLAN_NAMES, SUBSCRIPTION_STATUS_LABELS } from '@/lib/subscriptions/labels'
 import { GrantForm, RevokeForm } from './forms'
+import { TrustSection, type Trust } from './trust'
 
 // Console : fiche d'une entreprise (étape 6a). Aucun contenu de demande :
 // seulement leur nombre (ADR 0007).
@@ -42,13 +43,18 @@ type Detail = {
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Ouagadougou' })
 const fmt = (iso: string) => dateFormat.format(new Date(iso))
 
-async function Fiche({ params }: { params: Promise<{ id: string }> }) {
+type Search = Promise<{ signalement?: string | string[]; alerte?: string | string[] }>
+const uuid = (v: unknown) => z.uuid().safeParse(v).data
+
+async function Fiche({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Search }) {
   const user = await requireStaff()
   const id = z.uuid().safeParse((await params).id)
   if (!id.success) notFound()
   const supabase = await createClient()
-  const [{ data, error }, { data: staff }] = await Promise.all([
+  const origin = await searchParams
+  const [{ data, error }, { data: trust }, { data: staff }] = await Promise.all([
     supabase.rpc('admin_organization', { p_org: id.data }),
+    supabase.rpc('admin_organization_trust', { p_org: id.data }),
     supabase.from('staff_members').select('role').eq('user_id', user.id).maybeSingle(),
   ])
   if (error || !data) notFound()
@@ -69,7 +75,7 @@ async function Fiche({ params }: { params: Promise<{ id: string }> }) {
           </a>
           {d.org.city ? ` · ${d.org.city}` : ''}
           {d.org.sector ? ` · ${d.org.sector}` : ''}
-          {d.org.status === 'suspended' ? ' · suspendue' : ''}
+          {d.org.status === 'suspended' ? ' · suspendue' : d.org.status === 'deleted' ? ' · supprimée' : ''}
         </p>
       </div>
 
@@ -145,6 +151,8 @@ async function Fiche({ params }: { params: Promise<{ id: string }> }) {
         </ul>
       </section>
 
+      {trust ? <TrustSection org={d.org} trust={trust as Trust} role={staff?.role as string | undefined} report={uuid(origin.signalement)} flag={uuid(origin.alerte)} fmt={fmt} /> : null}
+
       <section aria-labelledby="historique" className="flex flex-col gap-2">
         <h2 id="historique" className="font-titre text-lg font-semibold">
           Historique des abonnements
@@ -166,10 +174,10 @@ async function Fiche({ params }: { params: Promise<{ id: string }> }) {
   )
 }
 
-export default function Page({ params }: { params: Promise<{ id: string }> }) {
+export default function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Search }) {
   return (
     <Suspense fallback={<p className="text-sm text-ardoise">Chargement…</p>}>
-      <Fiche params={params} />
+      <Fiche params={params} searchParams={searchParams} />
     </Suspense>
   )
 }

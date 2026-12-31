@@ -26,6 +26,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           {[
             ['/admin/entreprises', 'Entreprises'],
             ['/admin/supports', 'Supports'],
+            ['/admin/moderation', 'Modération'],
+            ['/admin/verifications', 'Vérifications'],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap px-3 text-sm font-semibold text-white/80 hover:text-white">
               {label}

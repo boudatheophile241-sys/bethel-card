@@ -9,6 +9,11 @@ import { publicEnv } from '@/lib/env'
 //     captcha (src/app/[entreprise]/devis/actions.ts, étape 5a) ;
 //   - envoi des e-mails en attente : claim_notifications et complete_notification
 //     (src/lib/leads/deliver.ts, étape 5b) ;
+//   - signalements publics : submit_report et rate_limit_hit, après le captcha
+//     (src/app/[entreprise]/signaler/actions.ts, étape 6b) ;
+//   - justificatifs RCCM dans l'espace privé « private-docs » : dépôt après
+//     contrôle du rôle (src/app/espace/verification/actions.ts), lien temporaire
+//     pour un modérateur (src/app/admin/verifications/[id]/document/route.ts).
 // Toute nouvelle utilisation doit être ajoutée à cette liste et justifiée.
 export function createServiceClient() {
   const secret = process.env.SUPABASE_SECRET_KEY

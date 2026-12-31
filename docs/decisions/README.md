@@ -24,6 +24,7 @@ Chaque décision importante est consignée dans un fichier court : contexte, dé
 | [0018](0018-statistiques-mise-en-oeuvre.md) | Statistiques : mise en œuvre (étape 5c) | Acceptée | 2026-12-14 |
 | [0019](0019-activation-manuelle-sans-paiement.md) | Aucun paiement dans l'application : activation manuelle des offres | Acceptée | 2026-12-15 |
 | [0020](0020-lien-mot-de-passe-tout-navigateur.md) | Lien « mot de passe oublié » valable dans n'importe quel navigateur | Acceptée | 2026-12-18 |
+| [0021](0021-confiance-et-moderation.md) | Signalements, modération graduée et badge vérifié | Acceptée | 2026-12-31 |
 
 ## Modèle
 

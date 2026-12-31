@@ -55,7 +55,7 @@ export function FullPage({ page, layout }: { page: FullData; layout: ResolvedLay
           </aside>
         </div>
 
-        <PublicFooter branding={layout.theme.branding} />
+        <PublicFooter branding={layout.theme.branding} reportSlug={page.org.slug} />
         <StickyBar page={page} withQuote={body.some((b) => b.type === 'quote')} />
       </div>
     </ThemeRoot>

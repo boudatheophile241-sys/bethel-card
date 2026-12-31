@@ -3,22 +3,32 @@ import { formatPhone, whatsappLink } from '@/lib/public/links'
 // Texte des e-mails de demande (étape 5b). Texte brut : les saisies du visiteur
 // ne sont jamais interprétées comme du HTML.
 
+/** Message de l'équipe (modération, badge) : sujet et texte préparés par la base. */
+export function teamEmail(n: Pick<ClaimedNotification, 'subject' | 'body'>, site: string) {
+  return {
+    subject: oneLine(n.subject ?? 'Message de Bethel Card'),
+    text: [n.body ?? '', '', `Votre espace : ${site}/espace/verification`, '', '—', 'Bethel Card, un service de Bethel Digital.'].join('\n'),
+  }
+}
+
 export type ClaimedNotification = {
   id: string
-  event: 'lead.received' | 'lead.reminder_24h'
+  event: 'lead.received' | 'lead.reminder_24h' | 'moderation.action' | 'moderation.reverted' | 'verification.reviewed'
   recipient: string
   attempts: number
   org_name: string
   org_slug: string
   service_title: string | null
-  lead_id: string
+  lead_id: string | null
   lead_name: string | null
   lead_whatsapp: string | null
   lead_email: string | null
   lead_locality: string | null
   lead_message: string | null
-  lead_created_at: string
+  lead_created_at: string | null
   anonymized: boolean
+  subject?: string | null
+  body?: string | null
 }
 
 /** Une ligne d'en-tête ne doit jamais contenir de retour à la ligne. */
@@ -33,7 +43,7 @@ export function leadEmail(n: ClaimedNotification, site: string) {
   const reply = n.lead_whatsapp
     ? whatsappLink(n.lead_whatsapp, `Bonjour ${n.lead_name ?? ''}, ${n.org_name} vous répond au sujet de votre demande de devis.`.replace(/ ,/, ','))
     : null
-  const received = new Date(n.lead_created_at).toLocaleString('fr-FR', { timeZone: 'Africa/Ouagadougou', dateStyle: 'long', timeStyle: 'short' })
+  const received = new Date(n.lead_created_at ?? Date.now()).toLocaleString('fr-FR', { timeZone: 'Africa/Ouagadougou', dateStyle: 'long', timeStyle: 'short' })
   const lines = [
     reminder
       ? `Cette demande reçue par ${n.org_name} le ${received} n'a pas encore de réponse.`

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ComponentProps, ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 
 // Composants de base. Règles : un seul bouton principal par écran, cibles
 // tactiles de 44 px minimum, contraste AA, pas d'emoji.
@@ -38,10 +38,13 @@ type FieldProps = ComponentProps<'input'> & {
 }
 
 export function Field({ label, name, error, hint, prefix, className = '', ...props }: FieldProps) {
-  const describedBy = [error ? `${name}-erreur` : null, hint ? `${name}-aide` : null].filter(Boolean).join(' ')
+  // Unique même quand deux formulaires de la page ont un champ du même nom.
+  const autoId = useId()
+  const id = props.id ?? autoId
+  const describedBy = [error ? `${id}-erreur` : null, hint ? `${id}-aide` : null].filter(Boolean).join(' ')
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-semibold text-encre">
+      <label htmlFor={id} className="text-sm font-semibold text-encre">
         {label}
       </label>
       <div
@@ -51,7 +54,7 @@ export function Field({ label, name, error, hint, prefix, className = '', ...pro
       >
         {prefix ? <span className="pl-3.5 text-[15px] text-ardoise">{prefix}</span> : null}
         <input
-          id={name}
+          id={id}
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
@@ -60,12 +63,12 @@ export function Field({ label, name, error, hint, prefix, className = '', ...pro
         />
       </div>
       {hint ? (
-        <p id={`${name}-aide`} className="text-[13px] text-ardoise">
+        <p id={`${id}-aide`} className="text-[13px] text-ardoise">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${name}-erreur`} className="text-[13px] font-medium text-erreur">
+        <p id={`${id}-erreur`} className="text-[13px] font-medium text-erreur">
           {error}
         </p>
       ) : null}
@@ -76,23 +79,26 @@ export function Field({ label, name, error, hint, prefix, className = '', ...pro
 type SelectProps = ComponentProps<'select'> & { label: string; name: string; error?: string; children: ReactNode }
 
 export function SelectField({ label, name, error, children, ...props }: SelectProps) {
+  // Unique même quand deux formulaires de la page ont un champ du même nom.
+  const autoId = useId()
+  const id = props.id ?? autoId
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-semibold text-encre">
+      <label htmlFor={id} className="text-sm font-semibold text-encre">
         {label}
       </label>
       <select
-        id={name}
+        id={id}
         name={name}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${name}-erreur` : undefined}
+        aria-describedby={error ? `${id}-erreur` : undefined}
         className={`h-11 rounded-xl border bg-white px-3 text-[15px] text-encre ${error ? 'border-erreur' : 'border-bordure'}`}
         {...props}
       >
         {children}
       </select>
       {error ? (
-        <p id={`${name}-erreur`} className="text-[13px] font-medium text-erreur">
+        <p id={`${id}-erreur`} className="text-[13px] font-medium text-erreur">
           {error}
         </p>
       ) : null}
@@ -140,14 +146,17 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
 type TextAreaProps = ComponentProps<'textarea'> & { label: string; name: string; error?: string; hint?: ReactNode }
 
 export function TextArea({ label, name, error, hint, rows = 4, ...props }: TextAreaProps) {
-  const describedBy = [error ? `${name}-erreur` : null, hint ? `${name}-aide` : null].filter(Boolean).join(' ')
+  // Unique même quand deux formulaires de la page ont un champ du même nom.
+  const autoId = useId()
+  const id = props.id ?? autoId
+  const describedBy = [error ? `${id}-erreur` : null, hint ? `${id}-aide` : null].filter(Boolean).join(' ')
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-semibold text-encre">
+      <label htmlFor={id} className="text-sm font-semibold text-encre">
         {label}
       </label>
       <textarea
-        id={name}
+        id={id}
         name={name}
         rows={rows}
         aria-invalid={error ? true : undefined}
@@ -158,12 +167,12 @@ export function TextArea({ label, name, error, hint, rows = 4, ...props }: TextA
         {...props}
       />
       {hint ? (
-        <p id={`${name}-aide`} className="text-[13px] text-ardoise">
+        <p id={`${id}-aide`} className="text-[13px] text-ardoise">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${name}-erreur`} className="text-[13px] font-medium text-erreur">
+        <p id={`${id}-erreur`} className="text-[13px] font-medium text-erreur">
           {error}
         </p>
       ) : null}

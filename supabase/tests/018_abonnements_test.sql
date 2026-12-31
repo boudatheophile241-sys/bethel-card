@@ -175,9 +175,9 @@ select is((select count(*) from public.subscription_grants where organization_id
 reset role;
 
 -- ------------------------------------------------------------------ états
-select is((select count(*) from public.audit_log where action = 'subscription.granted' and actor_kind = 'staff')::int, 4,
+select is((select count(*) from public.audit_log where action = 'subscription.granted' and actor_kind = 'staff' and organization_id::text ~ '^0[a-e]000000-')::int, 4,
   'Chaque activation est journalisée comme action de l''équipe');
-select is((select count(*) from public.audit_log where action = 'subscription.grant_revoked' and actor_kind = 'staff')::int, 2,
+select is((select count(*) from public.audit_log where action = 'subscription.grant_revoked' and actor_kind = 'staff' and organization_id::text ~ '^0[a-e]000000-')::int, 2,
   'Chaque annulation est journalisée');
 select is(private.refresh_subscription_statuses(), 1, 'Tâche horaire : un abonnement passe en délai de grâce');
 select is((select status::text from public.subscriptions where organization_id = '0d000000-0000-0000-0000-00000000000d'), 'past_due',

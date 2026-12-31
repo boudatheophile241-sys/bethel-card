@@ -2,7 +2,7 @@ import 'server-only'
 import { emailChannel } from '@/lib/notifications/channel'
 import { siteUrl } from '@/lib/public/page-data'
 import { createServiceClient } from '@/lib/supabase/service'
-import { leadEmail, type ClaimedNotification } from './email'
+import { leadEmail, teamEmail, type ClaimedNotification } from './email'
 
 // Envoi des e-mails en attente (file notification_outbox, ADR 0001).
 // Appelé juste après une demande et toutes les heures par la tâche planifiée.
@@ -25,7 +25,7 @@ export async function deliverNotifications(limit = 20): Promise<DeliveryReport> 
       note = 'demande effacée'
     } else {
       try {
-        const email = leadEmail(n, siteUrl())
+        const email = n.lead_id ? leadEmail(n, siteUrl()) : teamEmail(n, siteUrl())
         const result = await emailChannel().send({ to: n.recipient, event: n.event, ...email })
         status = result.delivered ? 'sent' : 'skipped'
         if (!result.delivered) note = 'non envoyé (mode développement)'
