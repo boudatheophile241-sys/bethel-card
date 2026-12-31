@@ -51,3 +51,17 @@ Lighthouse mobile, 3G (300 ms, 700 kbit/s), processeur ralenti 4 fois :
   - le contenu de la page entreprise est directement dans le HTML, sans attendre un script ;
   - le flou d'arrière-plan est retiré.
 - Reste à comprendre : 3 s de « Style & Layout », par recalculs forcés non attribués (contre 0,9 s sur la page de connexion). Objectif « moins de 3 s en 3G » **non atteint** sur appareil lent ; à reprendre avant le pilote.
+
+## Mesures du 2026-12-31
+Même bridage appliqué (300 ms, 700 kbit/s, processeur ralenti 4 fois), 3 mesures à chaque fois. L'ordinateur et la version de l'outil peuvent différer du 2026-12-13 : comparer surtout « avant » et « après ».
+
+| Page | Premier affichage | Plus grand élément |
+|---|---|---|
+| Page complète (contenu d'AGM, en local), avant | 2,2 à 3,2 s | 2,2 à 3,2 s |
+| Page complète, après | 0,9 à 1,5 s | 1,5 à 1,7 s |
+| Page d'AGM en ligne (version minimale), après | 0,9 à 1,1 s | 0,9 à 1,1 s |
+
+- **Styles dans le HTML** (`inlineCss`) : c'est le gain principal, un aller-retour réseau de moins. Le HTML compressé passe de 14 à 60 Ko.
+- **Polices sans préchargement** : seule, cette mesure ne change presque rien ; gardée car elle laisse le débit au texte.
+- Le fil principal reste occupé environ 1 à 2 s après l'affichage sur un appareil lent (React et routeur).
+- Reste à mesurer : la page complète en ligne, et un vrai téléphone en 3G.
